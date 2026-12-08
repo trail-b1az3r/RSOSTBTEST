@@ -43,9 +43,19 @@ def test_gpu_v2_four_exponents_are_applied_independently():
     metrics = {"speed": {"value": 20, "baseline": 10, "weight": 1}}
     base = score_gpu_v2(metrics, quality=.8)
     stronger_metric_exponent = score_gpu_v2(metrics, quality=.8, metric_exponent=2)
+    stronger_quality_exponent = score_gpu_v2(metrics, quality=.8, quality_exponent=2)
+    partial_metrics = {"measured": {"value": 20, "baseline": 10, "weight": 1},
+                       "missing": {"value": None, "baseline": 1, "weight": 1}}
+    stronger_confidence_exponent = score_gpu_v2(
+        partial_metrics, quality=.8, confidence_exponent=2
+    )
     stronger_reliability_penalty = score_gpu_v2(
         metrics, quality=.8, reliability_penalty=.2, reliability_exponent=2
     )
     assert stronger_metric_exponent["metric_gate"] == pytest.approx(base["metric_gate"] ** 2)
+    assert stronger_quality_exponent["quality_factor"] == pytest.approx(base["quality_factor"] ** 2)
+    assert stronger_confidence_exponent["confidence_factor"] == pytest.approx(
+        stronger_confidence_exponent["confidence_gate"] ** 2
+    )
     assert stronger_reliability_penalty["reliability_gate"] == pytest.approx(.8 ** 2)
     assert 0 <= stronger_metric_exponent["score"] <= 100
