@@ -61,6 +61,7 @@ dev = [
     "build>=1.2",
     "twine>=5",
     "psutil>=5.9",
+    "gradio>=5.0,<6",
     "pillow>=10.0",
 ]
 all = ["RSOSTB[coding,godot,hf,graphs,space,dev]"]
