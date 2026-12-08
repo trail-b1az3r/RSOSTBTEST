@@ -267,7 +267,14 @@ function tableRows(rows) {
     rsostb_score: e.scores.rsostb_score, scoring_version: e.scoring_version, benchmark_version: e.benchmark_version,
     effort: (e.effort || {}).level || null, hardware_class: e.hardware_class || null,
     efficiency: (e.efficiency || {}).normalized ?? null, tokens_per_second: (e.efficiency || {}).output_tokens_per_second ?? null,
-    gpu_score: (e.gpu || {}).gpu_score ?? null, tasks: e.n_tasks, full_run: !!e.full_run, coverage: e.coverage,
+    gpu_score: (e.gpu || {}).gpu_score ?? null,
+     v3_score: ((e.derived_scores || {}).v3 || {}).score ?? null,
+     v3_status: ((e.derived_scores || {}).v3 || {}).status || "unavailable",
+     gpu_v2_score: ((e.derived_scores || {}).gpu_v2 || {}).score ?? null,
+     gpu_v2_status: ((e.derived_scores || {}).gpu_v2 || {}).status || "unavailable",
+     cgapus_score: ((e.derived_scores || {}).cgapus || {}).score ?? null,
+     cgapus_status: ((e.derived_scores || {}).cgapus || {}).status || "incomplete",
+     tasks: e.n_tasks, full_run: !!e.full_run, coverage: e.coverage,
     judge: e.judge || "none", validation: e.validation_status, date: (e.timestamp || "").slice(0, 10), submission_id: e.submission_id,
     ...Object.fromEntries(Object.entries(e.scores.metrics || {}).filter(([k]) => k !== "rsostb_score").map(([k, v]) => [`metric:${k}`, v])),
     ...Object.fromEntries(Object.entries(e.scores.categories || {}).map(([k, v]) => [`cat:${k}`, v])) }));
@@ -276,7 +283,7 @@ function tableRows(rows) {
 function tableCSV(rows) {
   const data = tableRows(rows);
   const base = ["rank", "model", "kind", "provider", "rsostb_score", "scoring_version", "benchmark_version", "effort", "hardware_class",
-    "efficiency", "tokens_per_second", "gpu_score", "tasks", "full_run", "coverage", "judge", "validation", "date", "submission_id"];
+    "efficiency", "tokens_per_second", "gpu_score", "v3_score", "v3_status", "gpu_v2_score", "gpu_v2_status", "cgapus_score", "cgapus_status", "tasks", "full_run", "coverage", "judge", "validation", "date", "submission_id"];
   const extra = [...new Set(data.flatMap(Object.keys))].filter(k => !base.includes(k)).sort();
   const cols = [...base, ...extra];
   const cell = v => { if (v === null || v === undefined) return ""; const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -300,7 +307,13 @@ function renderLeaderboard() {
     { name: "Effort", get: r => (r.effort || {}).level || "—" },
     { name: "Hardware", get: r => r.hardware_class || "—" },
     { name: "Efficiency E", num: true, get: r => ((r.efficiency || {}).normalized ?? null) === null ? "—" : num(r.efficiency.normalized, 3) },
-    { name: "GPU score", num: true, get: r => num((r.gpu || {}).gpu_score) },
+    { name: "GPU score (legacy)", num: true, get: r => num((r.gpu || {}).gpu_score) },
+     { name: "V3 score", num: true, get: r => num(((r.derived_scores || {}).v3 || {}).score) },
+     { name: "V3 status", get: r => ((r.derived_scores || {}).v3 || {}).status || "unavailable" },
+     { name: "GPU V2", num: true, get: r => num(((r.derived_scores || {}).gpu_v2 || {}).score) },
+     { name: "GPU V2 status", get: r => ((r.derived_scores || {}).gpu_v2 || {}).status || "unavailable" },
+     { name: "CGAPUS", num: true, get: r => num(((r.derived_scores || {}).cgapus || {}).score) },
+     { name: "CGAPUS status", get: r => ((r.derived_scores || {}).cgapus || {}).status || "incomplete" },
     ...Object.entries(METRICS).map(([id, name]) => ({ name, num: true, get: r => num((r.scores.metrics || {})[id]) })),
   ];
   if ($("lb-cats").checked) {
@@ -341,7 +354,12 @@ function renderDetails(sid) {
       ["Parameters", m.parameters ?? "—"], ["Quantization", m.quantization || "—"], ["Adapter", m.adapter || "—"],
       ["Benchmark", `${e.benchmark_version} · dataset ${e.dataset_version} · scoring ${e.scoring_version} · runner ${e.runner_version}`],
       ["Tasks", `${e.n_tasks} (${e.full_run ? "full run" : "partial run"}) · coverage ${num(e.coverage, 3)}`],
-      ["GPU score", e.gpu ? `${num(e.gpu.gpu_score)} / 100 (×${num(e.gpu.multiplier)}; ${e.gpu.basis})` : "—"],
+      ["GPU score (legacy)", e.gpu ? (num(e.gpu.gpu_score) + " / 100 (×" + num(e.gpu.multiplier) + "; " + e.gpu.basis + ")") : "—"],
+       ...[["V3", "v3"], ["GPU V2", "gpu_v2"], ["CGAPUS", "cgapus"]].map(([label, key]) => {
+         const d = (e.derived_scores || {})[key] || {};
+         const value = d.score === null || d.score === undefined ? (d.reason || d.status || "unavailable") : (num(d.score, 2) + " · " + d.status);
+         return [label, value];
+       }),
       ["Price", e.model.pricing ? `${e.model.pricing.input_per_mtok ?? "—"} in / ${e.model.pricing.output_per_mtok ?? "—"} out per 1M tokens (${e.model.pricing.currency || "USD"})` : "—"],
       ["Effort", e.effort ? `${e.effort.level} (requested ${e.effort.requested || "—"}; ${e.effort.applied ? "applied via " + e.effort.mechanism : "not applied"}; multiplier 1.0 at every level)` : "—"],
       ["Hardware class", e.hardware_class ? `${e.hardware_class} (${e.hardware_class_source || "—"})` : "—"],
@@ -531,7 +549,7 @@ function renderStatic() {
       "recorded, never re-scored. The scoring-version menu lists the versions present; ranks and comparisons only mean something within one scoring version."),
     el("p", {}, el("strong", {}, "Graphs. "), "One model against everyone scored the same way, or selected models side by side, as bar, column, dot, radar, ",
       "multi-line or scatter charts; every graph downloads as PNG, SVG, CSV or JSON, and the table as CSV or JSON."),
-    el("p", {}, el("strong", {}, "GPU score. "), "General public use, 0–100: the normalized RSOSTB Score, multiplied by 0.1–1 when it ",
+    el("p", {}, el("strong", {}, "Legacy GPU score. "), "Historical general public use score (0–100), retained for compatibility. ",
       "is below 0.6 — the more so the bigger the model and the pricier its API. Size comes from the model name or metadata, price ",
       "from the run's recorded API pricing. It is derived and never changes the RSOSTB Score."),
     el("p", {}, el("strong", {}, "Validation. "), "Every entry is re-scored from its stored responses by the same code as ", code("rsostb validate --rescore"),
