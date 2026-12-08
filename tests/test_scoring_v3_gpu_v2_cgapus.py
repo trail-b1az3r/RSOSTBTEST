@@ -38,3 +38,14 @@ def test_cgapus_full_geomean_zero_and_missing():
 def test_cgapus_validation():
     with pytest.raises(CGAPUSError): calculate_cgapus(v3_score=150001,gpu_v2_score=100,legacy_v2_score=0)
     with pytest.raises(CGAPUSError): calculate_cgapus(v3_score=0,gpu_v2_score=100,legacy_v2_score=0,weights={"v3":-1,"gpu_v2":1,"legacy_v2":1})
+
+def test_gpu_v2_four_exponents_are_applied_independently():
+    metrics = {"speed": {"value": 20, "baseline": 10, "weight": 1}}
+    base = score_gpu_v2(metrics, quality=.8)
+    stronger_metric_exponent = score_gpu_v2(metrics, quality=.8, metric_exponent=2)
+    stronger_reliability_penalty = score_gpu_v2(
+        metrics, quality=.8, reliability_penalty=.2, reliability_exponent=2
+    )
+    assert stronger_metric_exponent["metric_gate"] == pytest.approx(base["metric_gate"] ** 2)
+    assert stronger_reliability_penalty["reliability_gate"] == pytest.approx(.8 ** 2)
+    assert 0 <= stronger_metric_exponent["score"] <= 100

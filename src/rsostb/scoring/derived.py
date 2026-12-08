@@ -99,7 +99,7 @@ def derive_scores(doc: dict[str, Any], legacy_scores: dict[str, Any] | None = No
 
         gpu_config = load_yaml(bench.root / "configs" / "gpu-v2.yaml")
         gpu_raw = score_gpu_v2_from_config(_gpu_metrics(doc, gpu_config), quality=v3_normalized, config=gpu_config)
-        gpu_status = gpu_raw["status"] if v3_status == "valid" else "partial"
+        gpu_status = "unavailable" if gpu_raw["status"] == "unavailable" else ("valid" if v3_status == "valid" else "partial")
         gpu_v2 = {**gpu_raw, "status": gpu_status,
                   "calibration_version": gpu_config.get("calibration_version", "unversioned"),
                   "reason": gpu_raw.get("reason") if gpu_raw["status"] != "valid" else
