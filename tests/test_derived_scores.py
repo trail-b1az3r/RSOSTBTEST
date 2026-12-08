@@ -21,7 +21,7 @@ def _full_doc(bench):
 def test_full_current_v3_run_produces_all_derived_scores(bench):
     result = derive_scores(_full_doc(bench), {"rsostb_score": 50000.0}, bench)
     assert result["version"] == "derived-scores-v1"
-    assert result["v3"]["status"] == "valid"
+    assert result["v3"]["status"] == "valid", result["v3"].get("reason")
     assert -500 <= result["v3"]["score"] <= 150000
     assert result["gpu_v2"]["status"] == "valid"
     assert 0 <= result["gpu_v2"]["score"] <= 100
@@ -36,7 +36,7 @@ def test_partial_run_never_gets_official_cgapus(bench):
     doc["task_results"] = doc["task_results"][:1]
     doc["run"]["subset"]["full"] = False
     result = derive_scores(doc, {"rsostb_score": 50000.0}, bench)
-    assert result["v3"]["status"] == "partial"
+    assert result["v3"]["status"] == "partial", result["v3"].get("reason")
     assert result["gpu_v2"]["status"] == "partial"
     assert result["legacy_v2"]["status"] == "partial"
     assert result["cgapus"]["status"] == "incomplete"
