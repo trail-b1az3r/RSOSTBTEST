@@ -106,7 +106,7 @@ def validate_config(raw: dict[str, Any]) -> None:  # noqa: C901
         for k, v in (raw.get("penalty_caps") or {}).items():
             if k not in pens:
                 raise ScoringError(f"penalty_caps.{k}: unknown penalty")
-            _within(v, 0, 2 * scale, f"penalty_caps.{k}")
+            _within(v, 0, 20 * scale, f"penalty_caps.{k}")
         seen: dict[str, str] = {}
         for g, members in (raw.get("exclusive_penalty_groups") or {}).items():
             for m in members:
