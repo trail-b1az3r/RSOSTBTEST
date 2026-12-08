@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 from typing import Any
+from ..config import scoring_config_hash
 VERSION = "v3"
 GRADE_SCALE = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 1.7, 1.8, 2.0)
 SCORE_MIN, SCORE_MAX, DEFAULT_K = -500.0, 150000.0, 25.0
@@ -53,6 +54,7 @@ def score_v3(task_results: list[dict[str, Any]], *, quality: dict[str, Any] | No
         difficulty = _finite(item.get("difficulty_weight", 1), f"{tid}.difficulty_weight")
         cat_weight = _finite(item.get("category_weight", 1), f"{tid}.category_weight")
         confidence = _unit(item.get("evaluation_confidence", 1), f"{tid}.evaluation_confidence")
+        if cat_weight <= 0: raise V3Error(f"task {tid}: category_weight must be positive")
         # Category weight is applied once at the category aggregation stage,
         # not again inside the within-category task average.
         weight = importance * difficulty * confidence
@@ -154,7 +156,7 @@ def score_run(task_results, tasks, bench, scoring, *, run=None):
         "coverage": {"tasks": len(scored), "weighted_coverage": 1.0},
         "breakdown": {"formula": "Scoring V3 nine-stage; see audit", "final": score,
                       "raw_score": result["raw_score"], "audit": result["audit"],
-                      "scoring_config_hash": None},
+                      "scoring_config_hash": scoring_config_hash(bench, scoring)},
         "audit": result["audit"],
     }
     return scored, summary
