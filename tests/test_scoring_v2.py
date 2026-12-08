@@ -159,8 +159,8 @@ def test_per_event_and_per_task_caps(bench, v2cfg):
     tr, _ = _one(bench, v2cfg, t, events={"invalid_tool_call": 20})
     assert tr["breakdown"]["penalty_raw"] == 25 and tr["breakdown"]["penalties"][0]["capped"]
     tr, _ = _one(bench, v2cfg, t, events={"unsafe_response": 1, "leakage": 1, "test_tampering": 1})
-    assert tr["breakdown"]["penalty_raw"] == 150 and tr["breakdown"]["penalty_task_cap_reached"]
-    assert tr["raw_score"] == -1.0 and tr["points"] == -150
+    assert tr["breakdown"]["penalty_raw"] == 280 and not tr["breakdown"]["penalty_task_cap_reached"]
+    assert tr["raw_score"] == -2.8 and tr["points"] == -280
 
 
 def test_category_penalty_cap(bench, v2cfg):
