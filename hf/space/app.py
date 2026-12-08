@@ -253,7 +253,6 @@ def leaderboard_frame(version: str, scoring: str, kinds: list[str], full_only: b
             "CGAPUS": None if r.get("cgapus_score") is None else round(r["cgapus_score"], 2),
             "CGAPUS status": r.get("cgapus_status") or "incomplete",
             "CGAPUS rank": r.get("rank_cgapus"),
-            "V3 rank": r.get("rank_v3"), "GPU V2 rank": r.get("rank_gpu_v2"), "CGAPUS rank": r.get("rank_cgapus"),
         }
         for mid, name in METRICS.items():
             if mid != "rsostb_score" and f"metric:{mid}" in r:

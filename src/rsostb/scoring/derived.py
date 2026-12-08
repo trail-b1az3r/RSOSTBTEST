@@ -58,8 +58,6 @@ def derive_scores(doc: dict[str, Any], legacy_scores: dict[str, Any] | None = No
                   bench=None) -> dict[str, Any]:
     """Compute independently versioned derived scores without changing legacy results."""
     legacy_scores = legacy_scores or {}
-    v3_unavailable = _unavailable("v3", "requires the current benchmark dataset and pinned legacy v2 results")
-    gpu_unavailable = _unavailable("gpu-v2", "requires a valid V3 quality score and measured public-use inputs")
     cgapus_unavailable = {
         "version": "cgapus-v1", "status": "incomplete", "score": None, "normalized": None,
         "missing_components": ["v3", "gpu_v2", "legacy_v2"],

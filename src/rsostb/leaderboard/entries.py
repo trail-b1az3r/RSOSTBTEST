@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from ..scoring.gpu import gpu_for_results
 from ..scoring.derived import derive_scores
+from ..scoring.gpu import gpu_for_results
 from ..submission.sanitize import clean_text
 
 
