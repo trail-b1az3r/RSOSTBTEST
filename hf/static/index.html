@@ -419,6 +419,9 @@ function renderCompare() {
     ? el("p", { class: "note ok" }, "These runs are directly comparable.")
     : el("p", { class: "note warn" }, "Warning:  " + m.notes.join(" "));
   const rows = [["RSOSTB Score", e => e.scores.rsostb_score, 2],
+    ["V3 score", e => ((e.derived_scores || {}).v3 || {}).score, 2],
+    ["GPU V2 score", e => ((e.derived_scores || {}).gpu_v2 || {}).score, 2],
+    ["CGAPUS", e => ((e.derived_scores || {}).cgapus || {}).score, 2],
     ...Object.entries(CATS).map(([id, name]) => [name, e => (e.scores.categories || {})[id], 1])];
   const cols = [{ name: "Category", get: r => r[0] },
     ...chosen.map(e => ({ name: C.entryName(e, !m.comparable), num: true, get: r => {
