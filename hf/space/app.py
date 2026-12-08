@@ -325,9 +325,9 @@ def graph_export(fmt, mode, focus, selected, dimension, chart, x, y):
 
 def _fmt_report(report, message: str, extra: str = "") -> str:
     status = report.status
-    icon = {"verified": "✅", "consistent": "✅", "rejected": "❌"}.get(status, "Warning: ")
+    status_label = {"verified": "Verified", "consistent": "Consistent", "rejected": "Rejected"}.get(status, "Warning")
     if message.startswith("duplicate"):
-        icon = "ℹ️"
+        status_label = "Information"
     lines = [f"### {status_label}: {html.escape(message)}", f"**Validation status:** `{status}`"]
     if report.submission_id:
         lines.append(f"**Submission id:** `{report.submission_id}`")
@@ -458,7 +458,7 @@ def compare_entries(ids: list[str] | None):
     head = {"Category": "RSOSTB Score"}
     for e in cmp["entries"]:
         head[views.entry_name(e, with_method=mixed)] = e["scores"]["rsostb_score"]
-    note = "These runs are directly comparable." if cmp["comparable"] else f"⚠️ {cmp['note']}"
+    note = "These runs are directly comparable." if cmp["comparable"] else f"Warning: {cmp['note']}"
     return note, fig, pd.DataFrame([head, *rows])
 
 
