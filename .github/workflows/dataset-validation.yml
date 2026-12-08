@@ -27,6 +27,12 @@ jobs:
           cache: pip
       - run: pip install -e .
 
+      - name: Generate Dataset V1.5 and pin Scoring V3
+        run: |
+          python scripts/migrate_dataset_v1_5.py
+          rsostb version freeze --notes "Dataset V1.5: 736 new questions; Scoring V3."
+          rsostb dataset build
+
       - name: dataset/ is up to date
         run: rsostb dataset build --check
 
