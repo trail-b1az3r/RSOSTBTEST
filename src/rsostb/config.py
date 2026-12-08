@@ -199,6 +199,10 @@ def load_scoring_config(root: Path | None = None, override: Path | None = None,
         from .scoring.v2 import validate_config
 
         validate_config(raw)
+    elif str(raw.get("scoring_version")) == "v3adv":
+        from .scoring.v3adv import validate_config
+
+        validate_config(raw)
     else:
         validate_scoring_config(raw)
     return ScoringConfig(raw=raw)
