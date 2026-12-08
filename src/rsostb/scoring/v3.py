@@ -248,7 +248,7 @@ def score_run(task_results, tasks, bench, scoring, *, run=None):
                           for category in category_scores) / total_category_weight
             return SCORE_MIN + (SCORE_MAX - SCORE_MIN) * quality
         ci = bootstrap_ci(len(scored), stat, int(boot["resamples"]), int(boot.get("seed", 0)),
-                          float(boot.get("confidence", 0.95))))
+                          float(boot.get("confidence", 0.95)))
 
     summary = {
         "rsostb_score": score, "normalized": normalized,
