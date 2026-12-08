@@ -121,7 +121,7 @@
     "metadata/schemas/task.schema.json": "a450c9afa39a7a09fad577cc60e83651d2286ea18e817417564592e0aeac3de4",
     "metadata/schemas/tool.schema.json": "bb56608c623adccea220155b3795e2d63fec782ff3f4b145291f41d02bfbfd49",
     "metadata/schemas/tool_call.schema.json": "96c1ea843f3bf7958882bab2e9e54db9924b4b5e128d9dd845af3372aefa7f47",
-    "metadata/scoring.yaml": "f4ec25623b8921f3c6a0e0e271e1601e9f6113a754dc5369dff6fcd66190062e",
+    "metadata/scoring.yaml": "62e5a675156ed44f078b19f2bb97c2fd17bcaf12fb5f6f8ece5a5818d303219b",
     "metadata/versions.json": "c4f0496adc7e45e4ebbbe95274bf6b30f912bcdcd920eca594088a316b2fe012"
   },
   "scoring_config_hash": "b1d3d2fa89e7102d34d9de03ef8b32614e7c3382d497984d3d00c8a78547e898",
