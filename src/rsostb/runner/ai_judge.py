@@ -176,5 +176,7 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
         },
         "results": results,
     }
-    output_path = Path(output)\n    output_path.parent.mkdir(parents=True, exist_ok=True)\n    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output_path = Path(output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
