@@ -31,9 +31,16 @@ class HFLocalAdapter(ModelAdapter):
             raise AdapterError("hf-local needs: pip install 'RSOSTB[transformers]'") from exc
         self._tok = AutoTokenizer.from_pretrained(self.model, revision=self.revision,
                                                   trust_remote_code=self.trust_remote_code)
-        self._model = AutoModelForCausalLM.from_pretrained(self.model, revision=self.revision, device_map=self.device_map,
-                                                           torch_dtype=self.dtype,
-                                                           trust_remote_code=self.trust_remote_code)
+        torch_dtype = self.dtype
+        if isinstance(self.dtype, str) and self.dtype != "auto":
+            import torch  # type: ignore
+            torch_dtype = getattr(torch, self.dtype, None)
+            if torch_dtype is None:
+                raise AdapterError(f"unsupported dtype {self.dtype!r}; use auto, float16, bfloat16 or float32")
+        self._model = AutoModelForCausalLM.from_pretrained(
+            self.model, revision=self.revision, device_map=self.device_map,
+            torch_dtype=torch_dtype, trust_remote_code=self.trust_remote_code,
+        )
 
     def chat(self, messages, **kwargs):
         self._load()
