@@ -65,13 +65,30 @@ def dataset_card(bench: Benchmark, stats: dict[str, Any]) -> str:
         {"config_name": "grading", "data_files": [{"split": c, "path": f"data/grading/{c}.jsonl"} for c in bench.categories]},
         {"config_name": "examples", "data_files": [{"split": "train", "path": "data/examples/examples.jsonl"}]},
     ]
+    active_count = int(stats["active"])
+    if active_count < 1_000:
+        size_category = "n<1K"
+    elif active_count < 10_000:
+        size_category = "1K<n<10K"
+    elif active_count < 100_000:
+        size_category = "10K<n<100K"
+    elif active_count < 1_000_000:
+        size_category = "100K<n<1M"
+    elif active_count < 10_000_000:
+        size_category = "1M<n<10M"
+    elif active_count < 100_000_000:
+        size_category = "10M<n<100M"
+    elif active_count < 1_000_000_000:
+        size_category = "100M<n<1B"
+    else:
+        size_category = "n>1B"
     front = {
         "pretty_name": f"{BENCHMARK_NAME} — {BENCHMARK_FULL_NAME}",
         "license": "cc-by-4.0",
         "language": sorted(cfg.languages),
         "task_categories": ["text-generation", "question-answering"],
         "tags": ["benchmark", "evaluation", "llm", "reasoning", "code", "safety", "tool-use", "agents", "multilingual"],
-        "size_categories": ["n<1K"],
+        "size_categories": [size_category],
         "configs": configs,
     }
     rows = "\n".join(f"| `{c.id}` | {c.name} | {c.weight:.2f} | {stats['per_category'].get(c.id, 0)} |" for c in cfg.categories)
