@@ -23,7 +23,7 @@ from ..schemas import schema_errors
 from ..scoring import SCORERS, get_scorer, scoring_for
 from ..scoring.common import ScoringError
 from ..scoring.frozen import load_frozen
-from ..version import BENCHMARK_NAME, RUNNER_VERSION
+from ..version import BENCHMARK_NAME, BENCHMARK_VERSION, RUNNER_VERSION
 from ..versioning import known_versions, parse_semver
 from .results_io import ResultsFormatError, parse_results_text, read_results
 from .sanitize import scan_markup
