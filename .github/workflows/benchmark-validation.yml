@@ -8,7 +8,7 @@ name: benchmark-validation
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["benchmark/**", "src/**", "examples/**", "pyproject.toml", ".github/workflows/benchmark-validation.yml"]
+    paths: ["benchmark/**", "src/**", "examples/**", "pyproject.toml", "scripts/**", ".github/workflows/benchmark-validation.yml"]
   pull_request:
     paths: ["benchmark/**", "src/**", "examples/**", "pyproject.toml"]
   workflow_dispatch:
