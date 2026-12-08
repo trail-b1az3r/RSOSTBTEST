@@ -21,6 +21,10 @@ def test_v3adv_combines_four_components_and_uses_requested_range(bench):
     assert set(summary["breakdown"]["component_scores"]) == {"cgapus", "v3", "v2", "v1"}
     assert summary["breakdown"]["cgapus"]["status"] == "valid"
     assert summary["breakdown"]["coverage"] == 1.0
+    risky = [dict(row, events={"hallucination": 1.0} if index == 0 else {})
+             for index, row in enumerate(rows)]
+    _, risk_summary = get_scorer("v3adv").score_run(risky, tasks, bench.config, scoring)
+    assert risk_summary["rsostb_score"] < summary["rsostb_score"]
 
 
 def test_v3_report_has_v2_style_breakdowns(bench):
