@@ -278,7 +278,10 @@ def score_task(task, tr: dict[str, Any], bench: BenchmarkConfig, scoring: Scorin
         task_id=tid, task_version=task.version, category=task.category, difficulty=task.difficulty,
         weight_class=task.weight_class, evaluation_type=task.evaluation_type, credit=credit,
         penalty=round(pen_raw / cfg.scale, 6), bonus=round(bonus_raw / cfg.scale, 6),
-        raw_score=round(clamp(net_raw / cfg.scale, -1.0, 1.0), 6),
+        # Preserve the actual per-task net result. The final run score is
+        # clamped separately; clipping here hides severe task penalties from
+        # audits and makes raw_score disagree with points / raw_scale.
+        raw_score=round(net_raw / cfg.scale, 6),
         points=round(net_raw, 4), max_points=cfg.scale, min_points=-cfg.task_pen_cap,
         weight=round(mult, 6), weighted_points=round(earned + bonus_w - pen_w, 4),
         breakdown={
