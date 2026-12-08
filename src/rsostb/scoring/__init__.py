@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from types import ModuleType
 
-from . import v1, v1_balanced, v2
+from . import v1, v1_balanced, v2, v3
 from .common import ScoringError, normalize, points_for, raw_task_score, task_weight, to_reported
 
-SCORERS: dict[str, ModuleType] = {"v1": v1, "v1-balanced": v1_balanced, "v2": v2}
+SCORERS: dict[str, ModuleType] = {"v1": v1, "v1-balanced": v1_balanced, "v2": v2, "v3": v3}
 RELEASED = {"v1"}
 
 
