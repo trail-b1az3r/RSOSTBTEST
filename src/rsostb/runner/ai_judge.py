@@ -117,7 +117,7 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
             _release(judge_adapter)
         print()
         judge_summaries.append({"name": name, "model": profile["model"], "valid_tasks": valid,
-                                "task_count": len(tasks)})
+                                "task_count": len(tasks), "failures": failures})
 
     results = []
     weighted_total = 0.0
