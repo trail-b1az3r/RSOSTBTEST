@@ -63,7 +63,7 @@ def _throughput_metrics(task_results, gpu_config):
         metrics[name] = {"value": measured if name == "output_throughput_tps" else None,
                          "baseline": spec["baseline"], "direction": spec.get("direction", "higher"),
                          "tau": spec.get("tau", 1.0),
-                         "weight": spec.get("weight", 1.0) if name == "output_throughput_tps" else 0.0}
+                         "weight": spec.get("weight", 1.0)}
     return metrics
 
 
