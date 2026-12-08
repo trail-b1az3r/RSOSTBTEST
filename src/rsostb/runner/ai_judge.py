@@ -63,7 +63,7 @@ def load_ai_judge_tasks(path: str | Path | None = None) -> list[Task]:
 def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | None = None,
                  output: str | Path = "ai-judge-results.json", base_url: str | None = None,
                  adapter_options: dict[str, Any] | None = None, max_tokens: int = 256,
-                 temperature: float = 0.2, limit: int | None = None) -> dict[str, Any]:
+                 temperature: float = 0.0, limit: int | None = None) -> dict[str, Any]:
     config_path = Path(judge_config) if judge_config else benchmark_dir() / "configs" / "ai-judge.yaml"
     cfg = load_yaml(config_path)
     profiles = [p for p in cfg.get("judges", []) if p.get("enabled", True)]
@@ -104,10 +104,15 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
         judge = Judge(adapter=judge_adapter, name=name,
                       max_tokens=int(profile.get("max_tokens", 400)))
         valid = 0
+        failures = 0
         try:
             for index, task in enumerate(tasks, 1):
                 criteria = task.rubric.get("criteria", [])
-                scores = judge.score(task, responses[task.id], criteria)
+                try:
+                    scores = judge.score(task, responses[task.id], criteria)
+                except Exception:
+                    scores = {}
+                    failures += 1
                 if scores:
                     valid += 1
                     for key, value in scores.items():
