@@ -856,7 +856,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--output", default="ai-judge-results.json")
     s.add_argument("--limit", type=int, help="run only the first N tasks (development only)")
     s.add_argument("--max-tokens", type=int, default=256)
-    s.add_argument("--temperature", type=float, default=0.2)
+    s.add_argument("--temperature", type=float, default=0.0)
     s.set_defaults(func=cmd_ai_judge)
     return p
 
