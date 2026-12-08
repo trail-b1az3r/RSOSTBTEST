@@ -10,6 +10,7 @@ from typing import Any
 
 from ..config import load_scoring_config, load_yaml, scoring_config_hash
 from ..paths import benchmark_dir
+from ..paths import benchmark_dir
 from .cgapus import calculate_cgapus
 from .gpu_v2 import score_gpu_v2_from_config
 from .v1 import score_run as score_v1_run
@@ -72,8 +73,8 @@ def score_run(task_results, tasks, bench, scoring, *, run=None):
         raise V3AdvancedError(f"V3-Advanced requires {VERSION} configuration")
     if not task_results:
         raise V3AdvancedError("at least one task result is required")
-    v3_cfg = load_scoring_config(bench_root := __import__("rsostb.paths", fromlist=["benchmark_dir"]).benchmark_dir(),
-                                 version="v3")
+    bench_root = benchmark_dir()
+    v3_cfg = load_scoring_config(bench_root, version="v3")
     v2_cfg = load_scoring_config(bench_root, version="v2")
     v1_cfg = load_scoring_config(bench_root, version="v1")
     v3_rows, v3_summary = score_v3_run(task_results, tasks, bench, v3_cfg, run=run)
