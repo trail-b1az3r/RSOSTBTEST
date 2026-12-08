@@ -58,6 +58,21 @@ class HFLocalAdapter(ModelAdapter):
         return Generation(text=text, latency=time.monotonic() - t0,
                           usage={"input_tokens": int(ids.shape[-1]), "output_tokens": int(out.shape[-1] - ids.shape[-1])})
 
+
+    def close(self) -> None:
+        """Release model weights before the next judge is loaded."""
+        self._model = None
+        self._tok = None
+        try:
+            import gc
+            gc.collect()
+            import torch  # type: ignore
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+        except ImportError:
+            pass
+
+
     def describe(self):
         return {"name": self.model, "adapter": self.name, "kind": "model", "provider": "Hugging Face (local)",
                 "revision": self.revision}
