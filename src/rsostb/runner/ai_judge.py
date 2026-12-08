@@ -68,8 +68,8 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
     cfg = load_yaml(config_path)
     profiles = [p for p in cfg.get("judges", []) if p.get("enabled", True)]
     minimum = int(cfg.get("minimum_judges", 2))
-    if len(profiles) < minimum:
-        raise ValueError(f"AI-judge config enables {len(profiles)} judges; {minimum} are required")
+    if minimum < 1 or len(profiles) < minimum:
+        raise ValueError(f"AI-judge config enables {len(profiles)} judges; at least {minimum} valid judges are required")
     tasks = load_ai_judge_tasks()
     if limit is not None:
         if limit < 1:
@@ -85,7 +85,7 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
         for index, task in enumerate(tasks, 1):
             generated = target.chat([{"role": "user", "content": task.data["prompt"]}],
                                     temperature=temperature,
-                                    max_tokens=int(task.data.get("metadata", {}).get("expected_max_tokens", max_tokens)))
+                                    max_tokens=int(max_tokens))
             responses[task.id] = generated.text
             print(f"\rGenerated {index}/{len(tasks)}", end="", flush=True)
     finally:
@@ -176,5 +176,5 @@ def run_ai_judge(adapter_name: str, model: str, *, judge_config: str | Path | No
         },
         "results": results,
     }
-    Path(output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    output_path = Path(output)\n    output_path.parent.mkdir(parents=True, exist_ok=True)\n    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
