@@ -436,7 +436,7 @@ function renderGraph() {
   $("g-focus-wrap").hidden = !one;
   for (const n of document.querySelectorAll(".g-xy")) n.hidden = g.chart !== "scatter";
   $("g-dim").disabled = g.chart === "scatter";
-  fill($("g-note"), g.comparable ? null : el("p", { class: "note warn" }, "⚠️ These entries use different methodologies; see the notes in the chart."));
+  fill($("g-note"), g.comparable ? null : el("p", { class: "note warn" }, "Warning: These entries use different methodologies; see the notes in the chart."));
   // Our own SVG text (every value escaped by charts.js), parsed as SVG, never as HTML.
   const svg = new DOMParser().parseFromString(C.toSVG(g), "image/svg+xml").documentElement;
   fill($("g-chart-box"), document.importNode(svg, true));
