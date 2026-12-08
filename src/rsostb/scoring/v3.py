@@ -53,14 +53,20 @@ def score_v3(task_results: list[dict[str, Any]], *, quality: dict[str, Any] | No
         difficulty = _finite(item.get("difficulty_weight", 1), f"{tid}.difficulty_weight")
         cat_weight = _finite(item.get("category_weight", 1), f"{tid}.category_weight")
         confidence = _unit(item.get("evaluation_confidence", 1), f"{tid}.evaluation_confidence")
-        weight = importance * difficulty * cat_weight * confidence
-        if weight <= 0: raise V3Error(f"task {tid}: combined weight must be positive")
-        by_category.setdefault(item["category"], []).append((item, q, weight))
+        # Category weight is applied once at the category aggregation stage,
+        # not again inside the within-category task average.
+        weight = importance * difficulty * confidence
+        if weight <= 0: raise V3Error(f"task {tid}: combined task weight must be positive")
+        by_category.setdefault(item["category"], []).append((item, q, weight, cat_weight))
     category_values, category_weights = {}, {}
     for category, rows in by_category.items():
         total = sum(row[2] for row in rows)
-        category_values[category] = sum(q * w for _, q, w in rows) / total
-        category_weights[category] = max(row[0].get("category_weight", 1) for row in rows)
+        configured = {row[3] for row in rows}
+        if len(configured) != 1:
+            raise V3Error(f"category {category}: category_weight must be consistent across its tasks")
+        category_values[category] = sum(q * w for _, q, w, _ in rows) / total
+        category_weights[category] = configured.pop()
+
     audit.append({"stage": 3, "name": "category_normalization", "status": "valid", "categories": len(by_category)})
     total_cat_weight = sum(category_weights.values())
     base_quality = _unit(sum(category_values[c] * category_weights[c] for c in by_category) / total_cat_weight, "base quality")
