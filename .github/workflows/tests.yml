@@ -43,7 +43,7 @@ jobs:
           node-version: "20"
       - name: Toolchains
         run: g++ --version && node --version
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,space]"
       - name: Prepare Dataset V1.5 and Scoring V3
         run: |
           python scripts/migrate_dataset_v1_5.py
