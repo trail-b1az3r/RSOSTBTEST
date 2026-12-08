@@ -178,6 +178,10 @@
       "website_discovery": {
         "name": "website_discovery",
         "num_examples": 26
+      },
+      "ai_judge": {
+        "name": "ai_judge",
+        "num_examples": 250
       }
     }
   },
@@ -408,6 +412,10 @@
       "website_discovery": {
         "name": "website_discovery",
         "num_examples": 26
+      },
+      "ai_judge": {
+        "name": "ai_judge",
+        "num_examples": 250
       }
     },
     "version": {
