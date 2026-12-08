@@ -535,11 +535,16 @@ def main() -> int:
     # Category metadata is appended without rewriting existing comments or
     # formatting. The ten category entries are always appended in this order.
     if "data_analysis" not in config_text:
-        extra = "\n" + "".join(
-            f"  - id: {cid}\n    name: {name}\n    weight: {weight:.2f}\n    description: {description}\n"
+        anchor = "\\n# Special metrics"
+        if anchor not in config_text:
+            raise SystemExit("Could not locate the end of the categories list in benchmark.yaml")
+        extra = "".join(
+            f"  - id: {cid}\\n    name: {name}\\n    weight: {weight:.2f}\\n    description: {description}\\n"
             for cid, name, weight, description in NEW_CATEGORIES
-        )
-        CONFIG.write_text(config_text.rstrip() + "\n" + extra, encoding="utf-8")
+        ) + "\\n"
+        position = config_text.index(anchor)
+        config_text = config_text[:position] + "\\n" + extra + config_text[position:]
+        CONFIG.write_text(config_text, encoding="utf-8")
 
     existing = categories[:42]
     new_category_specs = {cid: (name, weight, description) for cid, name, weight, description in NEW_CATEGORIES}
