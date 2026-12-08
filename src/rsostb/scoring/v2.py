@@ -235,8 +235,13 @@ def penalty_items(events: dict[str, float], cfg: V2, tid: str) -> tuple[list[dic
             it["applied"], it["superseded_by"] = False, best[g]["event"]
         else:
             best[g] = it
-    total = math.fsum(it["amount"] for it in items if it["applied"])
-    return items, min(total, cfg.task_pen_cap), total > cfg.task_pen_cap
+    # The deliberately large overthinking deduction is a separate direct
+    # cost. It must not consume the ordinary per-task penalty allowance.
+    applied = [it for it in items if it["applied"]]
+    overthinking = math.fsum(it["amount"] for it in applied if it["event"] == "overthinking")
+    ordinary = math.fsum(it["amount"] for it in applied if it["event"] != "overthinking")
+    capped_ordinary = min(ordinary, cfg.task_pen_cap)
+    return items, overthinking + capped_ordinary, ordinary > cfg.task_pen_cap
 
 
 def score_task(task, tr: dict[str, Any], bench: BenchmarkConfig, scoring: ScoringConfig, cfg: V2 | None = None,
