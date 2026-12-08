@@ -82,12 +82,13 @@
     "derived_scores": {
       "type": "object",
       "description": "Supplementary V3, GPU V2 and CGAPUS scores. These never replace the benchmark-pinned RSOSTB score.",
-      "required": ["version", "v3", "gpu_v2", "cgapus"],
+      "required": ["version", "v3", "gpu_v2", "legacy_v2", "cgapus"],
       "additionalProperties": false,
       "properties": {
         "version": {"const": "derived-scores-v1"},
         "v3": {"$ref": "#/$defs/derived_component"},
         "gpu_v2": {"$ref": "#/$defs/derived_component"},
+        "legacy_v2": {"$ref": "#/$defs/derived_component"},
         "cgapus": {"$ref": "#/$defs/derived_component"}
       }
     },
