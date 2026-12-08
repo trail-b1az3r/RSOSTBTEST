@@ -362,15 +362,15 @@ def test_generator_reproduces_the_shipped_files(tmp_path):
     gen.build(tmp_path)
     for rel in ["benchmark/resources/web/pkghub.json"] + [f"benchmark/tasks/{c}/tasks.yaml" for c in gen.CATS]:
         generated, shipped = tmp_path / rel, ROOT / rel
-        if rel == "benchmark/tasks/website_discovery/tasks.yaml":
-            # Dataset v1.5 appends a separately versioned task block to the
-            # reproducible v1.2 research set; the original generated block
-            # must remain byte-for-byte equivalent at the parsed task level.
+        if rel.startswith("benchmark/tasks/"):
+            # Dataset v1.5 appends separately versioned tasks across several
+            # categories. Preserve the deterministic v1.2 generator output
+            # as the exact prefix, then validate every appended task version.
             gdoc = gen.yaml.safe_load(generated.read_text(encoding="utf-8"))
             sdoc = gen.yaml.safe_load(shipped.read_text(encoding="utf-8"))
             base = gdoc["tasks"]
-            assert sdoc["tasks"][:len(base)] == base
-            assert all(t.get("introduced_in") == "1.5" for t in sdoc["tasks"][len(base):])
+            assert sdoc["tasks"][:len(base)] == base, rel
+            assert all(t.get("introduced_in") == "1.5" for t in sdoc["tasks"][len(base):]), rel
         else:
             assert generated.read_bytes() == shipped.read_bytes(), rel
 
