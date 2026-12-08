@@ -19,6 +19,10 @@ def _unit(value: Any, name: str) -> float:
 def smooth_clamp(value: float, k: float = DEFAULT_K) -> float:
     x, softness = _finite(value, "raw score"), _finite(k, "smooth clamp k")
     if softness <= 0: raise V3Error("smooth clamp k must be > 0")
+    # Avoid cancellation/rounding at extreme magnitudes: once the input is
+    # many softness widths beyond a bound, the smooth transition is complete.
+    if x <= SCORE_MIN - 50.0 * softness: return SCORE_MIN
+    if x >= SCORE_MAX + 50.0 * softness: return SCORE_MAX
     def softplus(z: float) -> float:
         return 0.5 * (z + math.hypot(z, softness))
 
