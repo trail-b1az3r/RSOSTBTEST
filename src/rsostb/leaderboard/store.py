@@ -116,6 +116,42 @@ class LeaderboardStore:
         (self.root / "fingerprints.json").write_text(json.dumps({**self._fingerprints(), sid: fp}), encoding="utf-8")
         return AddResult(True, entry, report, f"accepted ({report.status})")
 
+    def migrate_derived_scores(self) -> list[str]:
+        """Backfill new supplementary scores for already-validated current V2 entries.
+
+        Historical V1 entries and entries without their original result payload
+        are deliberately left untouched.
+        """
+        from ..schemas import schema_errors
+        from ..submission.validate import validate_results
+
+        updated = []
+        for path in sorted((self.root / "entries").glob("*.json")):
+            if not is_submission_id(path.stem):
+                continue
+            try:
+                entry = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if entry.get("derived_scores") is not None or entry.get("scoring_version") != "v2":
+                continue
+            if self.bench is None or entry.get("benchmark_version") != getattr(self.bench, "manifest", {}).get("benchmark_version"):
+                # The manifest may omit a version label; the dataset hash below is
+                # authoritative when the source result is loaded.
+                pass
+            doc = self.get_results(path.stem)
+            if not isinstance(doc, dict):
+                continue
+            report = validate_results(doc, self.bench, rescore=False)
+            if not report.ok:
+                continue
+            refreshed = entry_from_results(doc, report)
+            if schema_errors("leaderboard_entry", refreshed):
+                continue
+            path.write_text(json.dumps(refreshed, indent=2, ensure_ascii=False), encoding="utf-8")
+            updated.append(path.stem)
+        return updated
+
     def _fingerprints(self) -> dict[str, str]:
         p = self.root / "fingerprints.json"
         try:

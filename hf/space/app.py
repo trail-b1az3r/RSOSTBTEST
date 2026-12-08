@@ -179,6 +179,19 @@ def seed_examples() -> int:
 
 
 STORAGE_NOTE = pull_from_hub()
+MIGRATED = STORE.migrate_derived_scores()
+if MIGRATED:
+    _api = _hub_api()
+    if _api is not None:
+        try:
+            from huggingface_hub import CommitOperationAdd
+            _ops = [CommitOperationAdd(path_in_repo=f"entries/{sid}.json",
+                                       path_or_fileobj=str(STORE.root / "entries" / f"{sid}.json"))
+                    for sid in MIGRATED]
+            _api.create_commit(repo_id=RESULTS_REPO, repo_type="dataset", operations=_ops,
+                               commit_message=f"Backfill derived scores for {len(MIGRATED)} RSOSTBTEST entries")
+        except Exception as exc:
+            log.warning("could not persist derived-score backfill: %s", exc)
 SEEDED = seed_examples()
 
 
@@ -233,10 +246,13 @@ def leaderboard_frame(version: str, scoring: str, kinds: list[str], full_only: b
             "GPU score (legacy)": None if r.get("gpu_score") is None else round(r["gpu_score"], 2),
             "V3 score": None if r.get("v3_score") is None else round(r["v3_score"], 2),
             "V3 status": r.get("v3_status") or "unavailable",
+            "V3 rank": r.get("rank_v3"),
             "GPU V2 score": None if r.get("gpu_v2_score") is None else round(r["gpu_v2_score"], 2),
             "GPU V2 status": r.get("gpu_v2_status") or "unavailable",
+            "GPU V2 rank": r.get("rank_gpu_v2"),
             "CGAPUS": None if r.get("cgapus_score") is None else round(r["cgapus_score"], 2),
             "CGAPUS status": r.get("cgapus_status") or "incomplete",
+            "CGAPUS rank": r.get("rank_cgapus"),
             "V3 rank": r.get("rank_v3"), "GPU V2 rank": r.get("rank_gpu_v2"), "CGAPUS rank": r.get("rank_cgapus"),
         }
         for mid, name in METRICS.items():
