@@ -1,6 +1,5 @@
 ---
 title: RSOSTBTEST-pro Leaderboard
-emoji: 🛰️
 colorFrom: indigo
 colorTo: blue
 sdk: gradio

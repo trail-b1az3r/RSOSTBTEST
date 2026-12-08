@@ -306,7 +306,7 @@ def _graph(mode, focus, selected, dimension, chart, x, y):
 
 def graph_view(mode, focus, selected, dimension, chart, x, y):
     g = _graph(mode, focus, selected, dimension, chart, x, y)
-    note = "" if g["comparable"] else "⚠️ These entries use different methodologies; see the notes in the chart."
+    note = "" if g["comparable"] else "Warning: These entries use different methodologies; see the notes in the chart."
     return f'<div style="overflow-x:auto">{charts.to_svg(g)}</div>', note
 
 
@@ -325,7 +325,7 @@ def graph_export(fmt, mode, focus, selected, dimension, chart, x, y):
 
 def _fmt_report(report, message: str, extra: str = "") -> str:
     status = report.status
-    icon = {"verified": "✅", "consistent": "✅", "rejected": "❌"}.get(status, "⚠️")
+    icon = {"verified": "✅", "consistent": "✅", "rejected": "❌"}.get(status, "Warning: ")
     if message.startswith("duplicate"):
         icon = "ℹ️"
     lines = [f"### {status_label}: {html.escape(message)}", f"**Validation status:** `{status}`"]
