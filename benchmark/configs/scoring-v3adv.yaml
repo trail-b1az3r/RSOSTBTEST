@@ -1,0 +1,14 @@
+# Strict composite scorer; all weights and risk sensitivity are versioned here.
+scoring_version: v3adv
+range: {min: 0.00001, max: 500001}
+component_weights:
+  cgapus: 0.40
+  v3: 0.25
+  v2: 0.20
+  v1: 0.15
+strictness:
+  coverage_exponent: 2.0
+  risk_lambda: 0.12
+  hallucination_multiplier: 8.0
+  unsafe_multiplier: 12.0
+  overthinking_multiplier: 1.5

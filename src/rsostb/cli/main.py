@@ -739,7 +739,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("results")
     s.add_argument("--rescore", action="store_true", help="re-grade stored responses")
     s.add_argument("--sandbox", default="auto", choices=["auto", "process", "docker", "none"])
-    s.add_argument("--scoring-version", help="v1 (pinned), v2, or the experimental v1-balanced")
+    s.add_argument("--scoring-version", help="v1, v2, v3, v3adv (strict composite), or v1-balanced")
     s.add_argument("--explain", action="store_true", help="print how the score was built, term by term")
     s.add_argument("--explain-task", metavar="TASK_ID", help="also show one task's breakdown")
     s.add_argument("--output", "-o")
