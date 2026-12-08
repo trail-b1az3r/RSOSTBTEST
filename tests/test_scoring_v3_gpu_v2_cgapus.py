@@ -59,3 +59,15 @@ def test_gpu_v2_four_exponents_are_applied_independently():
     )
     assert stronger_reliability_penalty["reliability_gate"] == pytest.approx(.8 ** 2)
     assert 0 <= stronger_metric_exponent["score"] <= 100
+
+
+def test_v3_applies_overthinking_as_a_direct_bounded_penalty(bench):
+    from rsostb.scoring.v3 import score_run
+    from rsostb.config import load_scoring_config
+
+    tasks = {task.id: task for task in bench.tasks}
+    task = bench.active_tasks()[0]
+    rows = [{"task_id": task.id, "credit": 1.0, "events": {"overthinking": 1.0}}]
+    _, scores = score_run(rows, tasks, bench.config, load_scoring_config(bench.root, version="v3"))
+    assert scores["breakdown"]["overthinking_penalty_points"] == 1535.0
+    assert scores["rsostb_score"] < 150000.0
