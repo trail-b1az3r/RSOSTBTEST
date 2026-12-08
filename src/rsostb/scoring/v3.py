@@ -19,7 +19,13 @@ def _unit(value: Any, name: str) -> float:
 def smooth_clamp(value: float, k: float = DEFAULT_K) -> float:
     x, softness = _finite(value, "raw score"), _finite(k, "smooth clamp k")
     if softness <= 0: raise V3Error("smooth clamp k must be > 0")
-    result = (149500.0 + math.hypot(x + 500.0, softness) - math.hypot(x - 150000.0, softness)) / 2.0
+    def softplus(z: float) -> float:
+        return 0.5 * (z + math.hypot(z, softness))
+
+    # Smooth two-sided clamp, offset to preserve the exact zero origin.
+    result = SCORE_MIN + softplus(x - SCORE_MIN) - softplus(x - SCORE_MAX)
+    zero_offset = SCORE_MIN + softplus(-SCORE_MIN) - softplus(-SCORE_MAX)
+    result -= zero_offset
     return min(SCORE_MAX, max(SCORE_MIN, result))
 def quantization_retention(quantized: Any, reference: Any, epsilon: float = 1e-9) -> float | None:
     try: q, ref, eps = _finite(quantized, "quantized score"), _finite(reference, "reference score"), _finite(epsilon, "epsilon")
