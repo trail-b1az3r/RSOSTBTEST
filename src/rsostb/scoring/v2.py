@@ -115,7 +115,7 @@ def validate_config(raw: dict[str, Any]) -> None:  # noqa: C901
                 if m in seen:
                     raise ScoringError(f"penalty {m!r} is in two exclusive groups ({seen[m]}, {g})")
                 seen[m] = g
-        _within(raw["task_penalty_cap"], 0, 5 * scale, "task_penalty_cap")
+        _within(raw["task_penalty_cap"], 0, 20 * scale, "task_penalty_cap")
         _within(raw["category_penalty_cap"], 0, 5, "category_penalty_cap")
         for k, v in raw["bonuses"].items():
             _within(v, 0, scale / 2, f"bonuses.{k}")
