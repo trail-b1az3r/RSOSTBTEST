@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ..scoring.gpu import gpu_for_results
+from ..scoring.derived import derive_scores
 from ..submission.sanitize import clean_text
 
 
@@ -71,6 +72,7 @@ def entry_from_results(doc: dict[str, Any], report) -> dict[str, Any]:
                                     "safety_matrix")},
         },
         "gpu": gpu_for_results({**doc, "scores": scores}).to_dict(),
+        "derived_scores": derive_scores(doc, scores),
         **_v2_fields(doc, scores),
         "validation_status": report.status,
         "validation_notes": [clean_text(w, 300) for w in report.warnings][:10],
