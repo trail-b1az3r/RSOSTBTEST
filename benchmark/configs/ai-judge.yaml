@@ -6,11 +6,17 @@ judges:
   - name: KLM-1.6-Chat
     model: MinimaLabs/KLM-1.6-Chat
     enabled: true
+    adapter: hf-local
+    options: {trust_remote_code: true, dtype: float16, device_map: auto}
   - name: LFM3-1.7B-Looped
     model: vaultpls/LFM3-1.7B-Looped
     enabled: true
-    note: Base checkpoint; requires compatible tokenizer and chat template.
+    adapter: hf-local
+    options: {trust_remote_code: true, dtype: float16, device_map: auto, chat_template_kwargs: {enable_thinking: false}}
+    note: Base checkpoint; chat template supplied by its tokenizer; thinking disabled for concise judge output.
   - name: hyperNix.4-nano-core
     model: ray0rf1re/hyperNix.4-nano-core
     enabled: false
-    note: Optional third judge; enable when adapter is available.
+    adapter: hf-local
+    options: {trust_remote_code: true, dtype: float16, device_map: auto}
+    note: Optional third judge; enable when its model loader and memory budget are available.

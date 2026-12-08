@@ -31,6 +31,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "build>=1.2" "twine>=5"
+      - name: Prepare Dataset V1.5 and Scoring V3
+        run: |
+          pip install -e .
+          python scripts/migrate_dataset_v1_5.py
+          rsostb version freeze --notes "Dataset V1.5: 736 new questions; Scoring V3."
+          rsostb dataset build
       - run: python -m build
       - run: twine check --strict dist/*
 

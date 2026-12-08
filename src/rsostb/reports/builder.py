@@ -90,7 +90,7 @@ def v2_tables(r: dict[str, Any]) -> list[dict[str, Any]]:
     efficiency as two separate tables."""
     out: list[dict[str, Any]] = []
     b = r.get("breakdown")
-    if b:
+    if b and all(k in b for k in ("efficiency", "penalties", "bonus")):
         eff, pen, bon = b["efficiency"], b["penalties"], b["bonus"]
         out.append({"heading": "How the score was built", "intro": b["formula"], "headers": ["Term", "Points", "Detail"],
                     "rows": [
