@@ -22,7 +22,7 @@ from rsostb.scoring.frozen import load_frozen
 
 class _V1Bench:
     """Benchmark 1.1 as scoring v1 sees it, from its frozen inputs: these tests
-    pin v1 behaviour, and the working tree has moved on to 1.2 / v2."""
+    pin v1 behaviour, and the working tree has moved on to 1.5 / v3."""
 
     def __init__(self, frozen):
         self.config, self.scoring = frozen.bench, frozen.scoring
