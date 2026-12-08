@@ -135,10 +135,6 @@ class LeaderboardStore:
                 continue
             if entry.get("derived_scores") is not None or entry.get("scoring_version") != "v2":
                 continue
-            if self.bench is None or entry.get("benchmark_version") != getattr(self.bench, "manifest", {}).get("benchmark_version"):
-                # The manifest may omit a version label; the dataset hash below is
-                # authoritative when the source result is loaded.
-                pass
             doc = self.get_results(path.stem)
             if not isinstance(doc, dict):
                 continue
