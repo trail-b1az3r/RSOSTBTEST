@@ -1,0 +1,6 @@
+gpu_score_version: gpu-v2
+profiles:
+  general_public_use: {max_score: 100, quality_floor: 0.05, quality_exponent: 1.0, coverage_exponent: 1.0, uncertainty_lambda: 1.0}
+  physical_gpu: {max_score: 100, quality_floor: 0.05, quality_exponent: 1.0, coverage_exponent: 1.0, uncertainty_lambda: 1.0}
+normalization: {function: log_ratio_tanh, tau: 1.0, baseline_utility: 0.5}
+missing_metrics: excluded_with_coverage_penalty

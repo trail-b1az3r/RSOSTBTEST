@@ -1,0 +1,8 @@
+scoring_version: v3
+range: {min: -500, max: 150000}
+task_grade_scale: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 1.7, 1.8, 2.0]
+smooth_clamp: {k: 25}
+quality_weights: {completeness: 0, factual_reliability: 0, instruction_adherence: 0, robustness: 0}
+quantization: {weight_points: 0, epsilon: 1.0e-9}
+adjustments: {research_max_points: 0, hardware_max_points: 0, penalty_max_points: 1535}
+# Auxiliary weights remain zero until a reference calibration set is published.

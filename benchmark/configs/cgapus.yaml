@@ -1,0 +1,10 @@
+cgapus_version: cgapus-v1
+calibration_version: provisional-equal-v1
+range: {min: -500, max: 150000}
+weights: {v3: 1.0, gpu_v2: 1.0, legacy_v2: 1.0}
+normalization:
+  v3: {min: -500, max: 150000}
+  gpu_v2: {min: 0, max: 100}
+  legacy_v2: {min: -500, max: 150000}
+missing_component_policy: official_unavailable
+zero_component_policy: zero_composite
