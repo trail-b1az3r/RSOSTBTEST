@@ -53,7 +53,8 @@ def test_space_views(app):
     md, *_ = app.entry_details(sid)
     assert "RSOSTB Score" in md
     note, _, tbl = app.compare_entries([e["submission_id"] for e in app.STORE.entries()[:2]])
-    assert "comparable" in note and len(tbl) == len(app.CATS) + 1
+    assert "comparable" in note and len(tbl) == len(app.CATS) + 4
+    assert {"V3 score", "GPU V2 score", "CGAPUS"} <= set(tbl["Category"])
 
 
 def test_space_task_view_never_shows_answers(app, bench):
