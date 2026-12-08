@@ -40,7 +40,8 @@ class HFLocalAdapter(ModelAdapter):
         s = sampling(kwargs)
         tok, model = self._tok, self._model
         if getattr(tok, "chat_template", None):
-            ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt",\n                                          **self.chat_template_kwargs)
+            ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt",
+                                          **self.chat_template_kwargs)
         else:
             text = "\n\n".join(f"{m['role']}: {m['content']}" for m in messages) + "\n\nassistant:"
             ids = tok(text, return_tensors="pt").input_ids
