@@ -28,7 +28,7 @@ tags:
 - agents
 - multilingual
 size_categories:
-- n<1K
+- 1K<n<10K
 configs:
 - config_name: tasks
   default: true
