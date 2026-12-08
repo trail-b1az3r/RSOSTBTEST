@@ -514,8 +514,9 @@ def main() -> int:
     config = yaml.safe_load(config_text)
     categories = config.get("categories") or []
     existing_ids = [c["id"] for c in categories]
-    if len(existing_ids) != 42:
-        raise SystemExit(f"Expected the 42-category V1.3 baseline; found {len(existing_ids)}")
+    if len(existing_ids) not in (42, 52):
+        raise SystemExit(f"Expected either the 42-category V1.3 baseline or the 52-category V1.5 set; found {len(existing_ids)}")
+    base_category_ids = existing_ids[:42]
     missing_concepts = sorted(set(existing_ids) - set(CONCEPTS))
     if missing_concepts:
         raise SystemExit(f"Missing concept banks for existing categories: {missing_concepts}")
