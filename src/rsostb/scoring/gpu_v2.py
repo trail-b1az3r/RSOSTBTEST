@@ -40,7 +40,8 @@ def normalize_metric(value: float, baseline: float, *, direction: str = "higher"
 
 def score_gpu_v2(metrics: dict[str, dict[str, Any]], *, profile: str = PROFILE_GENERAL_PUBLIC_USE,
                  quality: float, quality_floor: float = 0.05, metric_exponent: float = 1.0,
-                 quality_exponent: float = 1.0, coverage_exponent: float = 1.0,
+                 quality_exponent: float = 1.0, quality_shape_exponent: float = 1.0,
+                 coverage_exponent: float = 1.0, confidence_exponent: float = 1.0,
                  uncertainty: float | None = None, uncertainty_lambda: float = 1.0,
                  reliability_penalty: float = 0.0, reliability_exponent: float = 1.0,
                  max_score: float = 100.0, epsilon: float = 1e-12) -> dict[str, Any]:
@@ -51,12 +52,14 @@ def score_gpu_v2(metrics: dict[str, dict[str, Any]], *, profile: str = PROFILE_G
     floor = _number(quality_floor, "quality_floor")
     alpha = _number(metric_exponent, "metric_exponent")
     beta = _number(quality_exponent, "quality_exponent")
-    delta = _number(coverage_exponent, "coverage_exponent")
+    gamma = _number(quality_shape_exponent, "quality_shape_exponent")
+    rho = _number(coverage_exponent, "coverage_exponent")
+    delta = _number(confidence_exponent, "confidence_exponent")
     lam = _number(uncertainty_lambda, "uncertainty_lambda")
     eta = _number(reliability_exponent, "reliability_exponent")
     penalty = _unit(reliability_penalty, "reliability_penalty")
     cap, eps = _number(max_score, "max_score"), _number(epsilon, "epsilon")
-    if not 0 < floor <= 1 or min(alpha, beta, delta, lam, eta) < 0 or cap <= 0 or eps <= 0:
+    if not 0 < floor <= 1 or min(alpha, beta, gamma, rho, delta, lam, eta) < 0 or cap <= 0 or eps <= 0:
         raise GPUScoreError("invalid bounds or exponents")
     if uncertainty is not None:
         uncertainty = _unit(uncertainty, "uncertainty")
@@ -87,16 +90,20 @@ def score_gpu_v2(metrics: dict[str, dict[str, Any]], *, profile: str = PROFILE_G
 
     coverage = valid_weight / total_weight
     geometric = math.exp(weighted_logs / valid_weight)
-    quality_gate = (floor + (1 - floor) * q) ** beta
-    confidence_gate = coverage ** delta * (math.exp(-lam * uncertainty) if uncertainty is not None else 1.0)
+    quality_gate = (floor + (1 - floor) * q) ** gamma
+    quality_factor = quality_gate ** beta
+    confidence_gate = coverage ** rho * (math.exp(-lam * uncertainty) if uncertainty is not None else 1.0)
+    confidence_factor = confidence_gate ** delta
     metric_gate = geometric ** alpha
     reliability_gate = (1 - penalty) ** eta
-    score = cap * metric_gate * quality_gate * confidence_gate * reliability_gate
+    score = cap * metric_gate * quality_factor * confidence_factor * reliability_gate
     return {"version": VERSION, "profile": profile, "status": "valid",
             "score": min(cap, max(0, score)), "max_score": cap,
             "geometric_utility": geometric, "metric_exponent": alpha, "metric_gate": metric_gate,
-            "quality": q, "quality_gate": quality_gate, "quality_exponent": beta,
-            "coverage": coverage, "confidence_gate": confidence_gate, "coverage_exponent": delta,
+            "quality": q, "quality_gate": quality_gate, "quality_shape_exponent": gamma,
+            "quality_exponent": beta, "quality_factor": quality_factor,
+            "coverage": coverage, "confidence_gate": confidence_gate, "coverage_exponent": rho,
+            "confidence_exponent": delta, "confidence_factor": confidence_factor,
             "uncertainty": uncertainty, "uncertainty_lambda": lam,
             "reliability_penalty": penalty, "reliability_gate": reliability_gate,
             "reliability_exponent": eta, "valid_weight": valid_weight, "total_weight": total_weight,
@@ -112,7 +119,9 @@ def score_gpu_v2_from_config(metrics: dict[str, dict[str, Any]], *, quality: flo
         quality_floor=float(profile.get("quality_floor", 0.05)),
         metric_exponent=float(profile.get("metric_exponent", 1.0)),
         quality_exponent=float(profile.get("quality_exponent", 1.0)),
+        quality_shape_exponent=float(profile.get("quality_shape_exponent", 1.0)),
         coverage_exponent=float(profile.get("coverage_exponent", 1.0)),
+        confidence_exponent=float(profile.get("confidence_exponent", 1.0)),
         uncertainty_lambda=float(profile.get("uncertainty_lambda", 1.0)),
         reliability_exponent=float(profile.get("reliability_exponent", 1.0)),
         max_score=float(profile.get("max_score", 100.0)),

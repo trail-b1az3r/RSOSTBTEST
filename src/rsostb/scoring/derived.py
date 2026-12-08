@@ -41,6 +41,8 @@ def _gpu_metrics(doc: dict[str, Any], config: dict[str, Any]) -> dict[str, dict[
     pricing = model.get("pricing") or {}
     parameters = parse_parameters(model.get("parameters")) or parse_parameters(model.get("name"))
     price = blended_price(pricing.get("input_per_mtok"), pricing.get("output_per_mtok"))
+    if (price is not None and price <= 0) or str(pricing.get("currency") or "USD").upper() != "USD":
+        price = None
     values = {
         "output_throughput_tps": _output_throughput(doc.get("task_results") or []),
         "model_parameters_b": parameters,

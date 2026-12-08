@@ -6,7 +6,9 @@ profiles:
     quality_floor: 0.05
     metric_exponent: 1.0       # alpha
     quality_exponent: 1.0      # beta
-    coverage_exponent: 1.0     # delta
+    quality_shape_exponent: 1.0 # gamma inside H_Q
+    coverage_exponent: 1.0     # rho inside H_C
+    confidence_exponent: 1.0   # delta outside H_C
     uncertainty_lambda: 1.0
     reliability_exponent: 1.0  # eta
   physical_gpu:
@@ -14,7 +16,9 @@ profiles:
     quality_floor: 0.05
     metric_exponent: 1.0
     quality_exponent: 1.0
+    quality_shape_exponent: 1.0
     coverage_exponent: 1.0
+    confidence_exponent: 1.0
     uncertainty_lambda: 1.0
     reliability_exponent: 1.0
 normalization:
