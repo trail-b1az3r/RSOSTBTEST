@@ -316,6 +316,8 @@ def cmd_score(args) -> int:
         doc["scoring_config_hash"] = scoring_config_hash(bench.config, scoring)
         doc["compat_key"] = compat_key(doc["benchmark_version"], doc["dataset_version"], version,
                                        doc["scoring_config_hash"], None if judge in ("", "nojudge") else judge)
+    if isinstance(scores.get("breakdown"), dict) and "scoring_config_hash" in scores["breakdown"]:
+        scores["breakdown"]["scoring_config_hash"] = doc["scoring_config_hash"]
     doc["task_results"], doc["scores"], doc["scoring_version"] = scored, scores, version
     if args.explain:
         print(explain_scores(scores, scored, args.explain_task))
