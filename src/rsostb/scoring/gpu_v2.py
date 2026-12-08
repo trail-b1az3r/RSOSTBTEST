@@ -34,7 +34,7 @@ def normalize_metric(value: float, baseline: float, *, direction: str = "higher"
         raise GPUScoreError("ratio metrics/baselines and tau must be positive")
     if direction not in ("higher", "lower"):
         raise GPUScoreError("direction must be higher or lower")
-    z = (1 if direction == "higher" else -1) * math.log(x / b)
+    z = (1 if direction == "higher" else -1) * (math.log(x) - math.log(b))
     return 0.5 * (1 + math.tanh(z / sensitivity))
 
 
