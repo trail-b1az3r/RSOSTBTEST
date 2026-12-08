@@ -26,7 +26,8 @@ def test_full_current_v3_run_produces_all_derived_scores(bench):
     assert result["gpu_v2"]["status"] == "valid"
     assert 0 <= result["gpu_v2"]["score"] <= 100
     assert result["gpu_v2"]["coverage"] == 1.0
-    assert result["legacy_v2"]["status"] == "valid"\n    assert result["cgapus"]["status"] == "valid"
+    assert result["legacy_v2"]["status"] == "valid"
+    assert result["cgapus"]["status"] == "valid"
     assert -500 <= result["cgapus"]["score"] <= 150000
 
 
@@ -37,7 +38,8 @@ def test_partial_run_never_gets_official_cgapus(bench):
     result = derive_scores(doc, {"rsostb_score": 50000.0}, bench)
     assert result["v3"]["status"] == "partial"
     assert result["gpu_v2"]["status"] == "partial"
-    assert result["legacy_v2"]["status"] == "partial"\n    assert result["cgapus"]["status"] == "incomplete"
+    assert result["legacy_v2"]["status"] == "partial"
+    assert result["cgapus"]["status"] == "incomplete"
     assert result["cgapus"]["score"] is None
 
 
