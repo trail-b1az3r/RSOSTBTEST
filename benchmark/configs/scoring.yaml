@@ -53,6 +53,7 @@ evaluation_quality:
   behavior: 0.95
   rubric: 0.75
   hybrid: 0.90
+  research: 0.95
 
 # Penalty magnitudes, as a fraction of the task's range. Evaluators emit
 # named events; the magnitude is looked up here. A task's raw score r is
