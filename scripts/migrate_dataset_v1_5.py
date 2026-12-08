@@ -581,7 +581,10 @@ def main() -> int:
             task_id = f"{cid}-{offset + 1:03d}"
             if task_id in existing_task_ids:
                 continue
-            additions.append(render_task(cid, name, task_id, CONCEPTS[cid], offset))
+            task = render_task(cid, name, task_id, CONCEPTS[cid], offset)
+            if offset < 2:
+                task["seed_example"] = True
+            additions.append(task)
         append_tasks(path, cid, name, additions)
         total_added += len(additions)
         per_category[cid] = count
