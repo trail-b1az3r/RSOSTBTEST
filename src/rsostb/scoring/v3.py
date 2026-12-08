@@ -163,9 +163,22 @@ def score_run(task_results, tasks, bench, scoring, *, run=None):
                                   "overthinking_penalty_points": overthinking_points})
     scored = []
     for original, mapped in zip(task_results, rows):
+        task = tasks[mapped["task_id"]]
+        quality = mapped["grade"] / 2.0
+        weight = mapped["task_importance"] * mapped["difficulty_weight"] * mapped["evaluation_confidence"]
+        events = dict(original.get("events") or {})
+        overthinking = float(events.get("overthinking", 0.0)) * 1535.0
         out = dict(original)
-        out.update({"task_id": mapped["task_id"], "category": mapped["category"],
-                    "v3_grade": mapped["grade"], "v3_task_quality": mapped["grade"] / 2.0})
+        out.update({
+            "task_id": mapped["task_id"], "task_version": task.version, "category": mapped["category"],
+            "difficulty": task.difficulty, "weight_class": task.weight_class,
+            "evaluation_type": task.evaluation_type, "status": original.get("status") or "scored",
+            "credit": mapped["source_credit"], "raw_score": quality,
+            "points": quality * task.max_score, "weight": weight,
+            "weighted_points": quality * weight, "max_points": task.max_score, "min_points": task.min_score,
+            "bonus": 0.0, "penalty": overthinking,
+            "v3_grade": mapped["grade"], "v3_task_quality": quality,
+        })
         scored.append(out)
     score = result["score"]
     normalized = (score + 500.0) / 150500.0
@@ -174,7 +187,17 @@ def score_run(task_results, tasks, bench, scoring, *, run=None):
         "weighted_points": result["normalized_quality"], "max_weighted_points": 1.0,
         "min_weighted_points": 0.0, "range": {"min": SCORE_MIN, "max": SCORE_MAX},
         "scoring_version": VERSION, "categories": {
-            category: {"percentage": 100.0 * value, "task_count": sum(1 for row in rows if row["category"] == category)}
+            category: {
+                "percentage": 100.0 * value,
+                "points": value * bench.category(category).weight,
+                "max_points": bench.category(category).weight,
+                "min_points": 0.0,
+                "task_count": sum(1 for row in rows if row["category"] == category),
+                "weighted_task_count": sum(
+                    row["task_importance"] * row["difficulty_weight"] * row["evaluation_confidence"]
+                    for row in rows if row["category"] == category
+                ),
+            }
             for category, value in result["audit"][3]["category_quality"].items()},
         "difficulty": {}, "evaluation_types": {}, "evaluation_families": {},
         "metrics": {"rsostb_score": score}, "statistics": {"coverage": 1.0},
