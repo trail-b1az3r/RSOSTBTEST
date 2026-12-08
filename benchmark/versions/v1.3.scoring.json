@@ -539,7 +539,7 @@
   "run_bonus_cap": 0.03,
   "scoring_version": "v2",
   "task_bonus_cap": 10,
-  "task_penalty_cap": 1535,
+  "task_penalty_cap": 150,
   "task_points": {
    "default_max": 1000,
    "default_min": -500,
@@ -555,7 +555,7 @@
    "normal": 1.0
   }
  },
- "scoring_config_hash": "6907ab3c884a76ca6d3dd13e7367d3508d8f81efaa056bd53ede3cf4543df0bf",
+ "scoring_config_hash": "bfb4e5fc933d5eb5e9bb4e072a60e310af50db1a3e76c2c834d6ab3f0e31c597",
  "scoring_version": "v2",
  "tasks_hash": "a782ac8b46a2287d18fd92a08a6619a152fd7e9438f845e1a56b3eebbca808bf",
  "tasks": [
