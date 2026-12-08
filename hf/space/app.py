@@ -251,11 +251,11 @@ def board_note(version: str, scoring: str) -> str:
     chosen = views.filter_entries(_entries(), benchmark_version=version, scoring_version=scoring)
     m = views.methodology(chosen) if chosen else {"notes": []}
     if len(m.get("scoring_versions") or []) > 1:
-        return ("⚠️ **Several scoring methods are shown.** Ranks are counted within each scoring version; scores "
+        return ("Warning: **Several scoring methods are shown.** Ranks are counted within each scoring version; scores "
                 "from different versions are on different scales and are not comparable. " +
                 " ".join(m["notes"][1:]))
     if m["notes"]:
-        return "⚠️ " + " ".join(m["notes"])
+        return "Warning: " + " ".join(m["notes"])
     return ""
 
 
@@ -328,7 +328,7 @@ def _fmt_report(report, message: str, extra: str = "") -> str:
     icon = {"verified": "✅", "consistent": "✅", "rejected": "❌"}.get(status, "⚠️")
     if message.startswith("duplicate"):
         icon = "ℹ️"
-    lines = [f"### {icon} {html.escape(message)}", f"**Validation status:** `{status}`"]
+    lines = [f"### {status_label}: {html.escape(message)}", f"**Validation status:** `{status}`"]
     if report.submission_id:
         lines.append(f"**Submission id:** `{report.submission_id}`")
     if report.recomputed:
@@ -349,7 +349,7 @@ def handle_upload(file_path: str | None):
         return "Please choose a results file (`.json`, `.jsonl`, optionally `.gz`).", *refresh_after_submit()
     p = Path(file_path)
     if p.stat().st_size > MAX_UPLOAD_BYTES:
-        return f"❌ File is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.", *refresh_after_submit()
+        return f"File is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.", *refresh_after_submit()
     with LOCK:  # validation writes to the shared store; one at a time
         res = STORE.add_upload(p.name, p.read_bytes(), rescore=True)
         extra = ""
@@ -458,7 +458,7 @@ def compare_entries(ids: list[str] | None):
     head = {"Category": "RSOSTB Score"}
     for e in cmp["entries"]:
         head[views.entry_name(e, with_method=mixed)] = e["scores"]["rsostb_score"]
-    note = "✅ These runs are directly comparable." if cmp["comparable"] else f"⚠️ {cmp['note']}"
+    note = "These runs are directly comparable." if cmp["comparable"] else f"⚠️ {cmp['note']}"
     return note, fig, pd.DataFrame([head, *rows])
 
 
@@ -554,9 +554,9 @@ SPACE_CSS = ".gradio-container{background:radial-gradient(ellipse at 10% 0%,#183
 
 def build_ui() -> gr.Blocks:
     with gr.Blocks(title="RSOSTBTEST-pro Leaderboard", theme=gr.themes.Base(primary_hue="lime", neutral_hue="slate", radius_size="lg"), css=SPACE_CSS) as demo:
-        gr.Markdown(f"# 🛰️ RSOSTBTEST-pro Leaderboard\nRayofire's Basic Orbital Strike Cannon Test (large) · "
+        gr.Markdown(f"# RSOSTBTEST-pro Leaderboard\nRayofire's Basic Orbital Strike Cannon Test (large) · "
                     f"{len(PUBLIC_TASKS)} tasks · {len(CATS)} categories · score range -500 to 150,000")
-        with gr.Tab("🏆 Leaderboard"):
+        with gr.Tab("Leaderboard"):
             with gr.Row():
                 scoring = gr.Dropdown(choices=_scoring_choices(), value=_default_scoring(), label="Scoring version")
                 version = gr.Dropdown(choices=_versions(), value="all", label="Benchmark version")
@@ -580,7 +580,7 @@ def build_ui() -> gr.Blocks:
             csv_btn.click(lambda *a: export_table("csv", *a), exp_in, table_file)
             json_btn.click(lambda *a: export_table("json", *a), exp_in, table_file)
 
-        with gr.Tab("🔎 Model details"):
+        with gr.Tab("Model details"):
             pick = gr.Dropdown(choices=_entry_choices(), label="Entry")
             details_md = gr.Markdown()
             with gr.Row():
@@ -590,7 +590,7 @@ def build_ui() -> gr.Blocks:
                     metric_tbl = gr.Dataframe(interactive=False)
             pick.change(entry_details, pick, [details_md, cat_plot, diff_plot, metric_tbl])
 
-        with gr.Tab("⚖️ Compare runs"):
+        with gr.Tab("Compare runs"):
             pick_many = gr.Dropdown(choices=_entry_choices(), multiselect=True, max_choices=8,
                                     label="Entries (2-8)")
             cmp_note = gr.Markdown()
@@ -598,7 +598,7 @@ def build_ui() -> gr.Blocks:
             cmp_tbl = gr.Dataframe(interactive=False)
             pick_many.change(compare_entries, pick_many, [cmp_note, cmp_plot, cmp_tbl])
 
-        with gr.Tab("📈 Graphs"):
+        with gr.Tab("Graphs"):
             with gr.Row():
                 g_mode = gr.Radio(list(MODE_LABELS), value="One model vs all", label="Mode")
                 g_chart = gr.Dropdown(list(views.CHART_TYPES), value="bar", label="Chart")
@@ -621,7 +621,7 @@ def build_ui() -> gr.Blocks:
             for fmt, btn in exports.items():
                 btn.click(lambda *a, _f=fmt: graph_export(_f, *a), g_in, g_file)
 
-        with gr.Tab("📤 Submit"):
+        with gr.Tab("Submit"):
             gr.Markdown("Upload a results file produced by `rsostb benchmark` (`.json`, `.jsonl`, or gzipped). "
                         "It is schema-checked, version-checked against the frozen manifest and fully re-scored "
                         "before it is listed. Do not upload files containing secrets — API keys are stripped by the "
@@ -631,7 +631,7 @@ def build_ui() -> gr.Blocks:
             report_md = gr.Markdown()
             submit_btn.click(handle_upload, upload, [report_md, pick, pick_many, g_focus, g_sel], concurrency_limit=1)
 
-        with gr.Tab("📚 Tasks"):
+        with gr.Tab("Tasks"):
             with gr.Row():
                 cat = gr.Dropdown(choices=["all", *CATS], value="all", label="Category")
                 dif = gr.Dropdown(choices=["all", "easy", "medium", "hard", "expert", "adversarial"], value="all",
@@ -645,7 +645,7 @@ def build_ui() -> gr.Blocks:
             tid.submit(task_view, tid, task_md)
             tid.change(task_view, tid, task_md)
 
-        with gr.Tab("ℹ️ About"):
+        with gr.Tab("About"):
             gr.Markdown(ABOUT)
             gpu_btn = gr.Button("Check the GPU", size="sm")
             gpu_out = gr.Markdown()
