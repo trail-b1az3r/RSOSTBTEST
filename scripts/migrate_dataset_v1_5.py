@@ -472,10 +472,14 @@ def append_tasks(path: Path, category_id: str, category_name: str,
     if not additions:
         return
     if path.exists():
+        original = path.read_text(encoding="utf-8")
+        match = re.search(r"(?m)^( *)- id:", original)
+        indent = len(match.group(1)) if match else 2
         with path.open("a", encoding="utf-8") as stream:
-            stream.write("\n  # Dataset V1.5 additions — deterministic concept checks\n")
+            stream.write("\n" + (" " * indent) + "# Dataset V1.5 additions — deterministic concept checks\n")
             dumped = yaml.safe_dump(additions, sort_keys=False, allow_unicode=True, width=110)
-            stream.write("".join("  " + line if line.strip() else line for line in dumped.splitlines(keepends=True)))
+            stream.write("".join(" " * indent + line if line.strip() else line
+                                 for line in dumped.splitlines(keepends=True)))
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     defaults = {
@@ -503,11 +507,12 @@ def append_tasks(path: Path, category_id: str, category_name: str,
         stream.write(header)
         stream.write("defaults:\n")
         dumped_defaults = yaml.safe_dump(defaults, sort_keys=False, allow_unicode=True, width=110)
-        stream.write("".join("  " + line if line.strip() else line for line in dumped_defaults.splitlines(keepends=True)))
+        stream.write("".join("  " + line if line.strip() else line
+                             for line in dumped_defaults.splitlines(keepends=True)))
         stream.write("tasks:\n")
         dumped = yaml.safe_dump(additions, sort_keys=False, allow_unicode=True, width=110)
-        stream.write("".join("  " + line if line.strip() else line for line in dumped.splitlines(keepends=True)))
-
+        stream.write("".join("  " + line if line.strip() else line
+                             for line in dumped.splitlines(keepends=True)))
 
 def main() -> int:
     config_text = CONFIG.read_text(encoding="utf-8")
