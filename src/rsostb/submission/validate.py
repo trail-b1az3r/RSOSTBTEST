@@ -147,7 +147,7 @@ def validate_results(src: str | Path | dict[str, Any], bench: Benchmark | None =
     # frozen scoring inputs (benchmark/versions/v<X.Y>.scoring.json): its numbers
     # must recompute exactly. Re-grading its responses needs that version's data.
     frozen = None
-    if doc["dataset_hash"] != bench.dataset_hash:
+    if doc["benchmark_version"] != BENCHMARK_VERSION or doc["dataset_hash"] != bench.dataset_hash:
         if man is not None and doc["dataset_hash"] == man.get("dataset_hash"):
             try:
                 frozen = load_frozen(str(doc["benchmark_version"]), bench.root)
