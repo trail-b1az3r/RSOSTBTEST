@@ -102,7 +102,7 @@ def validate_config(raw: dict[str, Any]) -> None:  # noqa: C901
             raise ScoringError("effort_multipliers must define 'unknown'")
         pens = raw["penalties"]
         for k, v in pens.items():
-            _within(v, 0, 2 * scale, f"penalties.{k}")
+            _within(v, 0, 20 * scale, f"penalties.{k}")
         for k, v in (raw.get("penalty_caps") or {}).items():
             if k not in pens:
                 raise ScoringError(f"penalty_caps.{k}: unknown penalty")
