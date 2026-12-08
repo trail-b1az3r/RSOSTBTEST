@@ -1,6 +1,45 @@
 gpu_score_version: gpu-v2
+calibration_version: provisional-gpu-v2-baselines-v1
 profiles:
-  general_public_use: {max_score: 100, quality_floor: 0.05, quality_exponent: 1.0, coverage_exponent: 1.0, uncertainty_lambda: 1.0}
-  physical_gpu: {max_score: 100, quality_floor: 0.05, quality_exponent: 1.0, coverage_exponent: 1.0, uncertainty_lambda: 1.0}
-normalization: {function: log_ratio_tanh, tau: 1.0, baseline_utility: 0.5}
+  general_public_use:
+    max_score: 100
+    quality_floor: 0.05
+    metric_exponent: 1.0       # alpha
+    quality_exponent: 1.0      # beta
+    coverage_exponent: 1.0     # delta
+    uncertainty_lambda: 1.0
+    reliability_exponent: 1.0  # eta
+  physical_gpu:
+    max_score: 100
+    quality_floor: 0.05
+    metric_exponent: 1.0
+    quality_exponent: 1.0
+    coverage_exponent: 1.0
+    uncertainty_lambda: 1.0
+    reliability_exponent: 1.0
+normalization:
+  function: log_ratio_tanh
+  tau: 1.0
+  baseline_utility: 0.5
+metrics:
+  output_throughput_tps:
+    label: Measured output throughput
+    baseline: 30.0
+    direction: higher
+    tau: 1.0
+    weight: 0.45
+  model_parameters_b:
+    label: Model parameter count
+    baseline: 7.0
+    direction: lower
+    tau: 1.0
+    weight: 0.30
+  blended_price_per_mtok:
+    label: Blended API price per million tokens
+    baseline: 1.0
+    direction: lower
+    tau: 1.0
+    weight: 0.25
 missing_metrics: excluded_with_coverage_penalty
+uncertainty_policy: neutral_when_not_measured
+reliability_penalty_policy: zero_after_successful_validation
