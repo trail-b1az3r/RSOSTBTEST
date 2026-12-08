@@ -12,10 +12,11 @@ class HFLocalAdapter(ModelAdapter):
     loads_model = True
 
     def __init__(self, model: str | None = None, *, revision: str | None = None, device_map: str = "auto",
-                 dtype: str = "auto", trust_remote_code: bool = False, **options: Any) -> None:
+                 dtype: str = "auto", trust_remote_code: bool = False, chat_template_kwargs: dict[str, Any] | None = None, **options: Any) -> None:
         super().__init__(model, **options)
         self.revision, self.device_map, self.dtype = revision, device_map, dtype
         self.trust_remote_code = trust_remote_code
+        self.chat_template_kwargs = dict(chat_template_kwargs or {})
         self._tok = self._model = None
 
     def prepare(self) -> None:
@@ -39,7 +40,7 @@ class HFLocalAdapter(ModelAdapter):
         s = sampling(kwargs)
         tok, model = self._tok, self._model
         if getattr(tok, "chat_template", None):
-            ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt")
+            ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt",\n                                          **self.chat_template_kwargs)
         else:
             text = "\n\n".join(f"{m['role']}: {m['content']}" for m in messages) + "\n\nassistant:"
             ids = tok(text, return_tensors="pt").input_ids
