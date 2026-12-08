@@ -20,9 +20,9 @@
   const SCATTER_MEASURES = { rsostb_score: "RSOSTB Score", normalized: "Normalised score", efficiency: "Efficiency E",
     tokens_per_second: "Output tokens/s", tokens_per_task: "Output tokens per task",
     parameters_b: "Parameters (billions)", coverage: "Coverage" };
-  const SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
-  const NEUTRAL = { median: "#898781", best: "#52514e", peer: "#b5b3ad" };
-  const SURFACE = "#fcfcfb", TEXT = "#0b0b0b", TEXT2 = "#52514e", MUTED = "#6f6e69", GRID = "#e5e4e0";
+  const SERIES = ["#c8f169", "#75d7bd", "#f2c879", "#9bb8ff", "#e49cc8", "#8bd49a", "#d9a875", "#9ca6e8"];
+  const NEUTRAL = { median: "#99a89d", best: "#edf3ed", peer: "#65776b" };
+  const SURFACE = "#121a16", TEXT = "#edf3ed", TEXT2 = "#b7c4bc", MUTED = "#99a89d", GRID = "#2a3a30";
   const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
   const W = 880, MAX_SERIES = SERIES.length;
 
