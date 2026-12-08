@@ -610,12 +610,16 @@ def main() -> int:
 
     # Verify the exact V1.5 allocation using the release marker in metadata.
     observed = 0
+    observed_by_category = {}
     for category_id in existing_ids:
         path = TASKS / category_id / "tasks.yaml"
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-        observed += sum(1 for task in (doc.get("tasks") or [])
-                        if (task.get("metadata") or {}).get("dataset_release") == "1.5")
+        count = sum(1 for task in (doc.get("tasks") or [])
+                    if (task.get("metadata") or {}).get("dataset_release") == "1.5")
+        observed_by_category[category_id] = count
+        observed += count
     if observed != 736:
+        print(f"Migration appended {total_added} new task records; marker counts by category: {observed_by_category}")
         raise SystemExit(f"V1.5 expansion must contain exactly 736 additions; found {observed}")
     print("Dataset V1.5 migration ready: 736 additions (483 existing-category + 253 new-category), "
           "1,837 base tasks, 52 categories; scoring v3.")
