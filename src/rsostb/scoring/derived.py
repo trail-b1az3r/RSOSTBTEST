@@ -93,6 +93,7 @@ def derive_scores(doc: dict[str, Any], legacy_scores: dict[str, Any] | None = No
         v3 = {"version": "v3", "status": v3_status, "score": v3_score,
               "normalized_quality": v3_normalized, "task_count": len(task_results),
               "category_count": len(v3_summary.get("categories") or {}),
+              "calibration_version": (v3_summary.get("breakdown") or {}).get("scoring_config_hash", "unversioned"),
               "task_coverage": min(1.0, task_coverage), "audit": v3_summary.get("audit") or [],
               "reason": None if v3_status == "valid" else "partial run: V3 score is indicative, not a full-run ranking"}
 

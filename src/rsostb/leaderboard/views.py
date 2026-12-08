@@ -328,6 +328,15 @@ def table_rows(entries: list[dict[str, Any]], names: dict[str, str] | None = Non
     for r in rows:
         rank[r["scoring_version"]] = rank.get(r["scoring_version"], 0) + 1
         r["rank"] = rank[r["scoring_version"]]
+    # Derived ranks include only valid full-run components.
+    for key in ("v3", "gpu_v2", "cgapus"):
+        score_key, status_key, rank_key = f"{key}_score", f"{key}_status", f"rank_{key}"
+        eligible = [r for r in rows if r.get(status_key) == "valid" and isinstance(r.get(score_key), (int, float))]
+        eligible.sort(key=lambda r: r[score_key], reverse=True)
+        for index, r in enumerate(eligible, 1):
+            r[rank_key] = index
+        for r in rows:
+            r.setdefault(rank_key, None)
     return rows
 
 
