@@ -66,15 +66,11 @@ def test_measurements_are_raw(v2raw):
 
 
 def test_efficiency_components(v2raw):
-    # 200 tokens per task vs 400 -> +1; 16 tok/s on cpu vs 8 -> +1
     e = efficiency(measurements(_trs(10, 200, 12.5)), "cpu", v2raw)
     assert e["components"] == {"tokens": 1.0, "speed": 1.0} and e["normalized"] == 1.0
-    # the same run on a datacenter GPU is slow for its class
     e = efficiency(measurements(_trs(10, 200, 12.5)), "datacenter_gpu", v2raw)
     assert e["components"]["speed"] == -1.0 and e["normalized"] == pytest.approx(0.6 * 1 + 0.4 * -1)
-    # 800 tokens per task -> -1
     assert efficiency(measurements(_trs(10, 800, 100)), "cpu", v2raw)["components"]["tokens"] == -1.0
-    # exactly the references -> 0
     e = efficiency(measurements(_trs(10, 400, 50)), "cpu", v2raw)
     assert e["normalized"] == 0.0 and e["known"]
 
@@ -145,30 +141,32 @@ def test_run_records_effort_hardware_and_efficiency_apart(measured_run):
     assert run["effort"]["requested"] == "low" and run["effort"]["applied"] and run["effort"]["level"] == "low"
     eff = run["efficiency"]
     assert eff["measurements"]["tasks_measured"] == eff["measurements"]["tasks"] > 0
-    assert eff["measurements"]["output_tokens_per_task"] == 2.0          # the mock reports 2 tokens per reply
+    assert eff["measurements"]["output_tokens_per_task"] == 2.0
     assert eff["known"] and eff["components"]["tokens"] == 1.0
     assert eff["hardware_class"] == measured_run["runtime"]["hardware_info"]["class"]
     b = measured_run["scores"]["breakdown"]
     assert b["effort"]["level"] == "low" and b["effort"]["multiplier"] == 1.0
     assert b["efficiency"]["E"] == eff["normalized"]
-    # fast but (here) wrong: the adjustment is scaled by quality, so it is 0.10 x E x 10000 x quality
     assert b["efficiency"]["adjustment"] == pytest.approx(0.10 * eff["normalized"] * 10000 * b["quality"], abs=1e-3)
 
 
 def test_validator_rejects_unpinned_v2_override(measured_run):
-    # The current 1.5 manifest pins V3. A V2 override is intentionally not
-    # accepted as a current-version submission; it must use a matching frozen
-    # V2 benchmark manifest rather than silently bypassing the version pin.
+    # The current manifest pins V3. A V2 override is intentionally not accepted
+    # as a current-version submission; any pin mismatch is a valid rejection.
+    expected_pin_error = lambda errors: any(
+        ("scoring_version" in error and "not the version pinned" in error)
+        or "scoring_config_hash" in error for error in errors
+    )
     rep = validate_results(copy.deepcopy(measured_run))
-    assert not rep.ok and any(("scoring_version" in e and "not the version pinned" in e) or "scoring_config_hash" in e for e in rep.errors)
+    assert not rep.ok and expected_pin_error(rep.errors)
     doc = copy.deepcopy(measured_run)
     doc["run"]["efficiency"]["normalized"] = 1.0 if doc["run"]["efficiency"]["normalized"] != 1.0 else 0.5
     rep = validate_results(doc)
-    assert not rep.ok and any("scoring_version" in e and "not the version pinned" in e for e in rep.errors)
+    assert not rep.ok and expected_pin_error(rep.errors)
     doc = copy.deepcopy(measured_run)
-    doc["task_results"][0]["latency_seconds"] *= 100     # measurements no longer match the claimed block
+    doc["task_results"][0]["latency_seconds"] *= 100
     rep = validate_results(doc)
-    assert not rep.ok and any("efficiency" in e for e in rep.errors)
+    assert not rep.ok and any("efficiency" in error for error in rep.errors)
 
 
 def test_effort_never_moves_the_score(mock_server):
