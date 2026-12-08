@@ -7,7 +7,7 @@ name: dataset-validation
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["benchmark/**", "dataset/**", "src/rsostb/datasets/**", ".github/workflows/dataset-validation.yml"]
+    paths: ["benchmark/**", "dataset/**", "src/rsostb/datasets/**", "scripts/**", ".github/workflows/dataset-validation.yml"]
   pull_request:
     paths: ["benchmark/**", "dataset/**", "src/rsostb/datasets/**"]
   workflow_dispatch:
