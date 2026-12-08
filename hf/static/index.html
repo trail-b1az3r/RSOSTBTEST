@@ -259,6 +259,13 @@ function boardRows() {
     .sort((a, b) => C.cmpKey(a.scoring_version, b.scoring_version) || b.scores.rsostb_score - a.scores.rsostb_score);
   const rank = {};
   for (const r of rows) r._rank = rank[r.scoring_version] = (rank[r.scoring_version] || 0) + 1;
+  for (const key of ["v3", "gpu_v2", "cgapus"]) {
+    const eligible = rows.filter(r => {
+      const d = (r.derived_scores || {})[key] || {};
+      return d.status === "valid" && typeof d.score === "number";
+    }).sort((a, b) => b.derived_scores[key].score - a.derived_scores[key].score);
+    eligible.forEach((r, i) => { r["_rank_" + key] = i + 1; });
+  }
   return rows;
 }
 

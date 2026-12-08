@@ -122,9 +122,6 @@ class LeaderboardStore:
         Historical V1 entries and entries without their original result payload
         are deliberately left untouched.
         """
-        from ..schemas import schema_errors
-        from ..submission.validate import validate_results
-
         updated = []
         for path in sorted((self.root / "entries").glob("*.json")):
             if not is_submission_id(path.stem):
