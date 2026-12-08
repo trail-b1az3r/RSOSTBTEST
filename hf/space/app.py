@@ -230,7 +230,13 @@ def leaderboard_frame(version: str, scoring: str, kinds: list[str], full_only: b
             "Effort": r["effort"] or "—",
             "Hardware": r["hardware_class"] or "—",
             "Efficiency E": "—" if r["efficiency"] is None else round(r["efficiency"], 3),
-            "GPU score": None if r.get("gpu_score") is None else round(r["gpu_score"], 2),
+            "GPU score (legacy)": None if r.get("gpu_score") is None else round(r["gpu_score"], 2),
+            "V3 score": None if r.get("v3_score") is None else round(r["v3_score"], 2),
+            "V3 status": r.get("v3_status") or "unavailable",
+            "GPU V2 score": None if r.get("gpu_v2_score") is None else round(r["gpu_v2_score"], 2),
+            "GPU V2 status": r.get("gpu_v2_status") or "unavailable",
+            "CGAPUS": None if r.get("cgapus_score") is None else round(r["cgapus_score"], 2),
+            "CGAPUS status": r.get("cgapus_status") or "incomplete",
         }
         for mid, name in METRICS.items():
             if mid != "rsostb_score" and f"metric:{mid}" in r:
@@ -385,6 +391,20 @@ def entry_details(sid: str | None):
         f"**Coverage:** {e.get('coverage', 0):.3f} · **Judge:** {e.get('judge') or 'none'}",
         f"**Validation:** `{e['validation_status']}` · submitted {e.get('submitted_at', '')[:19]}",
     ]
+    derived = e.get("derived_scores") or {}
+    for key, label in (("v3", "Scoring V3"), ("gpu_v2", "General Public Use GPU V2"), ("cgapus", "CGAPUS")):
+        item = derived.get(key) or {}
+        value, status = item.get("score"), item.get("status", "unavailable")
+        shown = "—" if value is None else f"{value:,.2f}"
+        reason = f" · {html.escape(str(item['reason']))}" if item.get("reason") else ""
+        md.append(f"**{label}:** {shown} · {status}{reason}")
+    gpu_detail = derived.get("gpu_v2") or {}
+    if gpu_detail.get("metrics"):
+        md.append(f"**GPU V2 metric coverage:** {gpu_detail.get('coverage', 0):.1%}")
+    cgapus_detail = derived.get("cgapus") or {}
+    if cgapus_detail.get("calibration_version"):
+        md.append("**CGAPUS calibration:** " + html.escape(str(cgapus_detail["calibration_version"]))
+                  + " (provisional equal weights)")
     if e.get("hardware"):
         md.append("**Hardware:** " + "; ".join(e["hardware"]))
     if e.get("effort"):
@@ -458,6 +478,11 @@ def compare_entries(ids: list[str] | None):
     head = {"Category": "RSOSTB Score"}
     for e in cmp["entries"]:
         head[views.entry_name(e, with_method=mixed)] = e["scores"]["rsostb_score"]
+    for key, label in (("v3", "V3 score"), ("gpu_v2", "GPU V2 score"), ("cgapus", "CGAPUS")):
+        row = {"Category": label}
+        for e in cmp["entries"]:
+            row[views.entry_name(e, with_method=mixed)] = ((e.get("derived_scores") or {}).get(key) or {}).get("score")
+        rows.append(row)
     note = "These runs are directly comparable." if cmp["comparable"] else f"Warning: {cmp['note']}"
     return note, fig, pd.DataFrame([head, *rows])
 
