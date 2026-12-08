@@ -1,3 +1,4 @@
+# ruff: noqa: E701, E702, I001
 """Versioned Scoring V3 implementation, independent of frozen v1/v2."""
 from __future__ import annotations
 import math

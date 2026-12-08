@@ -1,3 +1,4 @@
+# ruff: noqa: E701, E702, I001
 """Advanced General Public Use Score V2; separate from physical GPU benchmarking."""
 from __future__ import annotations
 import math

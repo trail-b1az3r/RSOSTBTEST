@@ -1,3 +1,4 @@
+# ruff: noqa: E701, E702, I001
 import pytest
 from rsostb.scoring.v3 import GRADE_SCALE, V3Error, quantization_retention, score_v3, smooth_clamp
 from rsostb.scoring.gpu_v2 import GPUScoreError, normalize_metric, score_gpu_v2

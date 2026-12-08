@@ -1,3 +1,4 @@
+# ruff: noqa: E701, E702, I001
 """CGAPUS composite of Scoring V3, advanced General Public Use GPU V2 and legacy V2."""
 from __future__ import annotations
 import math
