@@ -11,7 +11,7 @@ from conftest import ROOT, make_task
 
 from rsostb.cli.main import main as cli
 from rsostb.config import ScoringConfig, load_scoring_config, scoring_config_hash
-from rsostb.scoring import get_scorer, scoring_for, v1_balanced, v2
+from rsostb.scoring import get_scorer, scoring_for, v1_balanced, v2, v3
 from rsostb.scoring.common import ScoringError
 from rsostb.scoring.v2 import V2, validate_config
 
@@ -34,12 +34,15 @@ def _all(bench, credit=1.0, events=None, bonus=None, **extra):
 # --------------------------------------------------------------------------- versions and config
 
 def test_versions_and_configs_are_separate(bench, v2cfg):
-    assert get_scorer("v2") is v2 and get_scorer("v1-balanced") is v1_balanced
-    assert scoring_for("v2", bench) is bench.scoring                    # benchmark 1.2 pins v2
+    assert get_scorer("v2") is v2 and get_scorer("v3") is v3
+    assert get_scorer("v1-balanced") is v1_balanced
+    assert scoring_for("v3", bench) is bench.scoring                    # benchmark 1.5 pins v3
+    assert scoring_for("v2", bench).version == "v2"
     assert scoring_for("v1", bench).version == "v1"
     assert scoring_for("v1-balanced", bench).raw == scoring_for("v1", bench).raw
     assert bench.scoring_config_hash == bench.manifest["scoring_config_hash"]
-    assert scoring_config_hash(bench.config, v2cfg) == bench.scoring_config_hash
+    assert scoring_config_hash(bench.config, v2cfg) != bench.scoring_config_hash
+    assert scoring_config_hash(bench.config, scoring_for("v2", bench)) == scoring_config_hash(bench.config, v2cfg)
     assert scoring_config_hash(bench.config, scoring_for("v1", bench)) != bench.scoring_config_hash
     with pytest.raises(ScoringError, match="needs the v2 configuration"):
         v2.score_run([], {}, bench.config, scoring_for("v1", bench))
