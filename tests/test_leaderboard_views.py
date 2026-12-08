@@ -94,7 +94,7 @@ def test_one_vs_all_compares_only_like_with_like(entries, names):
     n_peers = len([e for e in entries if e["scoring_version"] == "v2"]) - 1
     assert f"n={n_peers}" in g["series"][1]["name"]
     assert any("left out" in n for n in g["notes"])
-    assert len(g["dimensions"]) == len(g["series"][0]["values"]) == 42
+    assert len(g["dimensions"]) == len(g["series"][0]["values"]) == len(category_names())
     assert g["dimensions"][0] == names[g["keys"][0]]
 
 
