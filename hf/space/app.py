@@ -237,6 +237,7 @@ def leaderboard_frame(version: str, scoring: str, kinds: list[str], full_only: b
             "GPU V2 status": r.get("gpu_v2_status") or "unavailable",
             "CGAPUS": None if r.get("cgapus_score") is None else round(r["cgapus_score"], 2),
             "CGAPUS status": r.get("cgapus_status") or "incomplete",
+            "V3 rank": r.get("rank_v3"), "GPU V2 rank": r.get("rank_gpu_v2"), "CGAPUS rank": r.get("rank_cgapus"),
         }
         for mid, name in METRICS.items():
             if mid != "rsostb_score" and f"metric:{mid}" in r:
@@ -450,9 +451,16 @@ def entry_details(sid: str | None):
 
     fam = s.get("evaluation_families") or {}
     metrics = s.get("metrics") or {}
+    derived_metrics = (e.get("derived_scores") or {}).get("gpu_v2", {}).get("metrics") or {}
+    derived_rows = [{"Group": "GPU V2 input", "Name": k,
+                     "Score": (v.get("value") if v.get("value") is not None else None),
+                     "Baseline": v.get("baseline"), "Utility": v.get("utility"),
+                     "Weight": v.get("weight"), "Status": v.get("status")}
+                    for k, v in derived_metrics.items()]
     tbl = pd.DataFrame(
         [{"Group": "metric", "Name": METRICS.get(k, k), "Score": v} for k, v in metrics.items() if k != "rsostb_score"]
-        + [{"Group": "evaluation family", "Name": k, "Score": v} for k, v in fam.items()])
+        + [{"Group": "evaluation family", "Name": k, "Score": v} for k, v in fam.items()]
+        + derived_rows)
     return "\n".join(md), fig_c, fig_d, tbl
 
 

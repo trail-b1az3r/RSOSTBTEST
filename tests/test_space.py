@@ -154,3 +154,10 @@ def test_space_graphs_and_exports(app):
     for fmt in ("csv", "json"):
         path = app.export_table(fmt, "all", "all", ["model", "baseline", "synthetic"], False, "")
         assert Path(path).stat().st_size > 100
+
+def test_space_exposes_all_three_derived_score_columns(app):
+    df, _, _ = app.refresh_board("all", "v2", ["model", "baseline", "synthetic"], False, "", False)
+    assert {"V3 score", "GPU V2 score", "CGAPUS"} <= set(df.columns)
+    sid = app.STORE.entries()[0]["submission_id"]
+    details, *_ = app.entry_details(sid)
+    assert "Scoring V3" in details and "General Public Use GPU V2" in details and "CGAPUS" in details
