@@ -1,4 +1,4 @@
-# Contributing to RSOSTBTEST-pro
+# Contributing to OSCBench
 
 Thanks for helping! Contributions of tasks, graders, adapters, docs and bug
 reports are all welcome.

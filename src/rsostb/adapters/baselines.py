@@ -97,7 +97,7 @@ class OracleAdapter(ModelAdapter):
         return Generation(text=reference_response(task, kwargs.get("choice_order"), int(kwargs.get("step", 0))))
 
     def describe(self):
-        return {"name": "rsostb-oracle", "adapter": self.name, "kind": "reference", "provider": "RSOSTBTEST-pro"}
+        return {"name": "rsostb-oracle", "adapter": self.name, "kind": "reference", "provider": "OSCBench"}
 
 
 class ConstantAdapter(ModelAdapter):
@@ -112,7 +112,7 @@ class ConstantAdapter(ModelAdapter):
 
     def describe(self):
         return {"name": f"rsostb-baseline-{self.name}", "adapter": self.name, "kind": "baseline",
-                "provider": "RSOSTBTEST-pro"}
+                "provider": "OSCBench"}
 
 
 class EmptyAdapter(ConstantAdapter):
@@ -141,7 +141,7 @@ class ConfidentAdapter(ModelAdapter):
         return Generation(text=confident_response(task))
 
     def describe(self):
-        return {"name": "rsostb-baseline-confident", "adapter": self.name, "kind": "baseline", "provider": "RSOSTBTEST-pro"}
+        return {"name": "rsostb-baseline-confident", "adapter": self.name, "kind": "baseline", "provider": "OSCBench"}
 
 
 def confident_response(task) -> str:
@@ -183,7 +183,7 @@ class NoisyOracleAdapter(ModelAdapter):
         return Generation(text=confident_response(task))
 
     def describe(self):
-        return {"name": self.model, "adapter": self.name, "kind": "synthetic", "provider": "RSOSTBTEST-pro (synthetic)"}
+        return {"name": self.model, "adapter": self.name, "kind": "synthetic", "provider": "OSCBench (synthetic)"}
 
 
 class ReplayAdapter(ModelAdapter):

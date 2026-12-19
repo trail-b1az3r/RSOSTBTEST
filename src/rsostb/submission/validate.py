@@ -23,7 +23,7 @@ from ..schemas import schema_errors
 from ..scoring import SCORERS, get_scorer, scoring_for
 from ..scoring.common import ScoringError
 from ..scoring.frozen import load_frozen
-from ..version import BENCHMARK_NAME, BENCHMARK_VERSION, RUNNER_VERSION
+from ..version import BENCHMARK_NAME, BENCHMARK_VERSION, RUNNER_VERSION, is_benchmark_name
 from ..versioning import known_versions, parse_semver
 from .results_io import ResultsFormatError, parse_results_text, read_results
 from .sanitize import scan_markup
@@ -118,8 +118,8 @@ def validate_results(src: str | Path | dict[str, Any], bench: Benchmark | None =
         return rep
 
     bench = bench or load_benchmark()
-    if doc["benchmark"] != BENCHMARK_NAME:
-        rep.error("not an RSOSTBTEST-pro result")
+    if not is_benchmark_name(doc["benchmark"]):
+        rep.error(f"not an {BENCHMARK_NAME} result")
     versions = known_versions(bench.root)
     man = versions.get(str(doc["benchmark_version"]))
     if man is None:

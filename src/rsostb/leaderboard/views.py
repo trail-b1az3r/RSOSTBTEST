@@ -25,6 +25,8 @@ import re
 import statistics
 from typing import Any
 
+from ..version import canonical_compat_key
+
 CHART_TYPES = ("bar", "column", "dot", "radar", "line", "scatter")
 MODES = ("one_vs_all", "selected")
 DIMENSIONS = {"categories": "Categories", "metrics": "Metrics", "difficulty": "Difficulty",
@@ -80,7 +82,7 @@ def methodology(entries: list[dict[str, Any]]) -> dict[str, Any]:
     """Whether these entries are comparable, and why not."""
     sv = scoring_versions(entries)
     bv = benchmark_versions(entries)
-    keys = {e["compat_key"] for e in entries}
+    keys = {canonical_compat_key(e["compat_key"]) for e in entries}
     notes = []
     if len(sv) > 1:
         notes.append(f"Different scoring methods ({', '.join(sv)}): the scores are on different scales and "

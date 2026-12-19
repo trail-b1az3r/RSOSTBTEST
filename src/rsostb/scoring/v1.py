@@ -1,4 +1,4 @@
-"""Scoring algorithm v1 (used by RSOSTBTEST-pro v1.0).
+"""Scoring algorithm v1 (used by OSCBench v1.0).
 
 Aggregation is **pooled**: every selected task contributes its weighted
 points to one total, which is normalised by the achievable maximum (or the

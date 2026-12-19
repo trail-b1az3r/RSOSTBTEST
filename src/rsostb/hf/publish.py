@@ -22,8 +22,8 @@ from ..datasets.loader import load_benchmark
 from .errors import hub_error, hub_hint
 from .static_space import stage_static_space
 
-DEFAULT_DATASET_REPO = "ray0rf1re/RSOSTBTEST-pro"
-DEFAULT_SPACE_REPO = "ray0rf1re/RSOSTBTEST-pro"
+DEFAULT_DATASET_REPO = "ray0rf1re/OSCBench"
+DEFAULT_SPACE_REPO = "ray0rf1re/OSCBench"
 SPACE_SDKS = ("static", "gradio")
 SPACE_IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "private", "*.partial")
 # Every path either kind of Space is built from. Remote files matching these
@@ -80,7 +80,7 @@ def publish_dataset(out_dir: str | Path = "dataset", *, repo: str = DEFAULT_DATA
     try:
         api.create_repo(repo, repo_type="dataset", exist_ok=True)
         api.upload_folder(folder_path=str(out_dir), repo_id=repo, repo_type="dataset",
-                          commit_message=f"Sync RSOSTBTEST-pro dataset (hash {bench.dataset_hash[:12]})")
+                          commit_message=f"Sync OSCBench dataset (hash {bench.dataset_hash[:12]})")
     except Exception as exc:
         print(f"upload to datasets/{repo} failed: {hub_error(exc)}")
         if hint := hub_hint(exc):
@@ -165,7 +165,7 @@ def publish_space(repo_root: str | Path = ".", *, repo: str = DEFAULT_SPACE_REPO
             if existing is None:
                 api.create_repo(repo, repo_type="space", space_sdk=sdk)
             api.upload_folder(folder_path=str(path), repo_id=repo, repo_type="space",
-                              commit_message=f"Sync RSOSTBTEST-pro Space ({sdk}) from GitHub",
+                              commit_message=f"Sync OSCBench Space ({sdk}) from GitHub",
                               delete_patterns=SPACE_MANAGED)
         except Exception as exc:
             print(f"upload to spaces/{repo} failed: {hub_error(exc)}")

@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We want RSOSTBTEST-pro to be a welcoming, harassment-free project for
+We want OSCBench to be a welcoming, harassment-free project for
 everyone, regardless of age, body size, disability, ethnicity, sex
 characteristics, gender identity and expression, level of experience,
 education, socio-economic status, nationality, personal appearance, race,

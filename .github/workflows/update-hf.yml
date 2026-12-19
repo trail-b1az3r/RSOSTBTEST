@@ -17,7 +17,7 @@ name: update-hf
 # the HF_SPACE_SDK repository variable (switching kinds replaces the app).
 # The static page lists the submissions merged into the results dataset
 # (repository variable RSOSTB_RESULTS_REPO, default
-# ray0rf1re/RSOSTBTEST-pro-results), so a daily run rebuilds the Space to
+# ray0rf1re/OSCBench-results), so a daily run rebuilds the Space to
 # pick them up; when nothing changed, nothing is committed.
 
 on:
@@ -40,11 +40,11 @@ on:
       dataset_repo:
         description: "Dataset repo id to publish to"
         type: string
-        default: ray0rf1re/RSOSTBTEST-pro
+        default: ray0rf1re/OSCBench
       space_repo:
         description: "Space repo id to publish to"
         type: string
-        default: ray0rf1re/RSOSTBTEST-pro
+        default: ray0rf1re/OSCBench
       space_sdk:
         description: "Space kind: auto = HF_SPACE_SDK variable, else keep the existing Space's kind (a new Space is static); static is free on every HF account; gradio needs a paid HF plan to create"
         type: choice
@@ -71,8 +71,8 @@ jobs:
       HF_TOKEN: ${{ secrets[inputs.token_secret || 'HF_TOKEN'] || secrets.HF_API_KEY }}
       TOKEN_SOURCE: ${{ secrets[inputs.token_secret || 'HF_TOKEN'] != '' && (inputs.token_secret || 'HF_TOKEN') || (secrets.HF_API_KEY != '' && 'HF_API_KEY' || '') }}
       TARGET: ${{ inputs.target || (github.event_name == 'schedule' && 'space') || 'both' }}
-      DATASET_REPO: ${{ inputs.dataset_repo || 'ray0rf1re/RSOSTBTEST-pro' }}
-      SPACE_REPO: ${{ inputs.space_repo || 'ray0rf1re/RSOSTBTEST-pro' }}
+      DATASET_REPO: ${{ inputs.dataset_repo || 'ray0rf1re/OSCBench' }}
+      SPACE_REPO: ${{ inputs.space_repo || 'ray0rf1re/OSCBench' }}
       SPACE_SDK: ${{ (inputs.space_sdk && inputs.space_sdk != 'auto') && inputs.space_sdk || vars.HF_SPACE_SDK || 'auto' }}
       RSOSTB_RESULTS_REPO: ${{ vars.RSOSTB_RESULTS_REPO }}
       DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}

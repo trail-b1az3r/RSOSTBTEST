@@ -17,4 +17,4 @@ or anywhere else, pointed to by `RSOSTB_PRIVATE_TASKS_DIR`. Private tasks:
   into the public tree.
 
 Private sets are distributed out of band (for example a gated Hugging Face
-dataset, `ray0rf1re/RSOSTBTEST-pro-private`). See docs/DATASET.md.
+dataset, `ray0rf1re/OSCBench-private`). See docs/DATASET.md.

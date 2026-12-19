@@ -1,4 +1,4 @@
-"""``rsostb`` — the RSOSTBTEST-pro command line."""
+"""``rsostb`` — the OSCBench command line."""
 from __future__ import annotations
 
 import argparse
@@ -665,7 +665,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_adapters)
 
     s = sub.add_parser("download", help="download the Hugging Face dataset")
-    s.add_argument("--repo", default="ray0rf1re/RSOSTBTEST-pro")
+    s.add_argument("--repo", default="ray0rf1re/OSCBench")
     s.add_argument("--revision")
     s.add_argument("--dest")
     s.add_argument("--offline", action="store_true")
@@ -761,7 +761,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("submit", help="validate and submit results")
     s.add_argument("results")
-    s.add_argument("--repo", help="HF results dataset (default $RSOSTB_RESULTS_REPO or ray0rf1re/RSOSTBTEST-pro-results)")
+    s.add_argument("--repo", help="HF results dataset (default $RSOSTB_RESULTS_REPO or ray0rf1re/OSCBench-results)")
     s.add_argument("--token-env", default="HF_TOKEN")
     s.add_argument("--to-dir", help="store locally instead of uploading")
     s.add_argument("--dry-run", action="store_true")
@@ -797,7 +797,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--check", action="store_true", help="fail if the committed dataset is stale")
     c = dsub.add_parser("publish")
     c.add_argument("--out", default="dataset")
-    c.add_argument("--repo", default="ray0rf1re/RSOSTBTEST-pro")
+    c.add_argument("--repo", default="ray0rf1re/OSCBench")
     c.add_argument("--token-env", default="HF_TOKEN")
     c.add_argument("--dry-run", action="store_true")
     s.set_defaults(func=cmd_dataset)
@@ -807,14 +807,14 @@ def build_parser() -> argparse.ArgumentParser:
     sdk_help = ("static: the leaderboard as one pre-built page, free on every Hugging Face account; "
                 "gradio: the interactive app with uploads, which needs a paid Hugging Face plan to create")
     results_help = ("results dataset whose merged submissions the static board lists "
-                    "(default $RSOSTB_RESULTS_REPO, else ray0rf1re/RSOSTBTEST-pro-results; '' for baselines only)")
+                    "(default $RSOSTB_RESULTS_REPO, else ray0rf1re/OSCBench-results; '' for baselines only)")
     c = ssub.add_parser("stage", help="assemble the self-contained Space bundle locally")
     c.add_argument("--out", default="build/space")
     c.add_argument("--sdk", choices=("static", "gradio"), default="static", help=sdk_help + " (default static)")
     c.add_argument("--results-repo", default=None, help=results_help)
     c.add_argument("--token-env", default="HF_TOKEN", help="token for a private results dataset (optional)")
     c = ssub.add_parser("publish", help="stage and upload the Space")
-    c.add_argument("--repo", default=None, help="Space repo id (default ray0rf1re/RSOSTBTEST-pro)")
+    c.add_argument("--repo", default=None, help="Space repo id (default ray0rf1re/OSCBench)")
     c.add_argument("--sdk", choices=("auto", "static", "gradio"), default="auto",
                    help=sdk_help + "; auto (default): keep the existing Space's kind, static for a new Space")
     c.add_argument("--results-repo", default=None, help=results_help)

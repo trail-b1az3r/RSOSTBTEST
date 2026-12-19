@@ -1,8 +1,8 @@
-"""Bridges from HyperNix into RSOSTBTEST-pro graders.
+"""Bridges from HyperNix into OSCBench graders.
 
 HyperNix's ``espresso_maker`` pulls (``Ristretto``, ``SingleShot``, ...) take
 an optional ``scorer(prompt, output, reference) -> float``. This module
-builds one backed by RSOSTBTEST-pro's own evaluators, so a HyperNix training
+builds one backed by OSCBench's own evaluators, so a HyperNix training
 loop can spot-check a model on real benchmark tasks between epochs::
 
     from hypernix import neo_oven

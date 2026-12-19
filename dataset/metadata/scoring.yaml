@@ -1,4 +1,4 @@
-# RSOSTBTEST-pro scoring configuration (used by scoring algorithm v1).
+# OSCBench scoring configuration (used by scoring algorithm v1).
 #
 # Every number that influences a score lives here. The engine reads it;
 # nothing below is repeated in code. The SHA-256 of the canonical form of

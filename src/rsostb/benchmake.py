@@ -516,7 +516,7 @@ def summary_markdown(outcomes: list[Outcome]) -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="benchmake",
-        description="Benchmark several models with RSOSTBTEST-pro. Backends: gguf, hnx_llama, multilama, cactus, t1 "
+        description="Benchmark several models with OSCBench. Backends: gguf, hnx_llama, multilama, cactus, t1 "
                     "(picked from each name, or prefix one: cactus:Cactus-Compute/Qwen3-0.6B).",
         epilog='example: benchmake -M "qwen3-4b,Cactus-Compute/Qwen3-0.6B ~/models/my_model-Q4_K_M.gguf"')
     p.add_argument("-M", "--models", action="append", required=True, metavar="MODELS",

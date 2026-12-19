@@ -1,4 +1,4 @@
-// RSOSTBTEST-pro leaderboard graphs for the static Space.
+// OSCBench leaderboard graphs for the static Space.
 //
 // A port of src/rsostb/leaderboard/views.py (graph data, methodology) and
 // charts.py (layout and SVG), so the static page draws the same charts as

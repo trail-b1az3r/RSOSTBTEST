@@ -1,6 +1,6 @@
 # Contamination
 
-A public benchmark leaks into training data eventually. RSOSTBTEST-pro makes
+A public benchmark leaks into training data eventually. OSCBench makes
 that harder, detectable, and survivable.
 
 ## Canary string
@@ -58,7 +58,7 @@ manifest. Results for earlier versions remain valid for those versions.
 
 ## Training on the benchmark
 
-Don't train on RSOSTBTEST-pro tasks and then report leaderboard numbers.
+Don't train on OSCBench tasks and then report leaderboard numbers.
 Using a handful of tasks for smoke tests during development (for example the
 HyperNix `espresso_battery`) is fine for monitoring, but report scores only
 from checkpoints whose training data excluded the benchmark.

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — rename to OSCBench
+
+* The benchmark is now called **OSCBench** (Orbital Strike Cannon Bench); it
+  was RSOSTBTEST-pro. The Hugging Face repos move to `ray0rf1re/OSCBench`
+  (dataset and Space) and `ray0rf1re/OSCBench-results`; Hugging Face
+  redirects the old ids.
+* Task data, scoring and hashes are unchanged, so benchmark 1.5 and every
+  earlier result stay valid. The canary line keeps its old wording on purpose:
+  it is a fixed string that contamination checks search for.
+* Results that say `"benchmark": "RSOSTBTEST-pro"` still validate, and their
+  compat keys compare equal to OSCBench ones
+  (`rsostb.version.LEGACY_BENCHMARK_NAMES`).
+
 ## Unreleased — 1.1.0 (benchmark 1.2, dataset 1.2.0, scoring v2)
 
 Migration notes: [docs/MIGRATION.md](docs/MIGRATION.md).

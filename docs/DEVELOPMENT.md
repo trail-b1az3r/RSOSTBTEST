@@ -68,7 +68,7 @@ Repository settings used:
 | `pypi` | environment | `release` — must match the environment on the PyPI trusted publisher |
 | `PYPI_ENVIRONMENT` | variable (optional) | `release` — use a different environment name |
 | `HF_SPACE_SDK` | variable (optional) | `update-hf` — `auto` (default: keep the existing Space's kind, a new Space is static), `static` or `gradio` |
-| `RSOSTB_RESULTS_REPO` | variable (optional) | `update-hf` — results dataset the static Space lists (default `ray0rf1re/RSOSTBTEST-pro-results`) |
+| `RSOSTB_RESULTS_REPO` | variable (optional) | `update-hf` — results dataset the static Space lists (default `ray0rf1re/OSCBench-results`) |
 
 PyPI needs no token: the trusted publisher on PyPI must name owner
 `trail-b1az3r`, repository `RSOSTBTEST`, workflow `release.yml`,

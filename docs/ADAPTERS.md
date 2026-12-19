@@ -1,6 +1,6 @@
 # Model adapters
 
-An adapter turns chat messages into a model reply. RSOSTBTEST-pro is not tied
+An adapter turns chat messages into a model reply. OSCBench is not tied
 to any provider: local servers, hosted APIs, in-process models and plain
 command-line programs are all first-class. `rsostb adapters` lists what is
 available.

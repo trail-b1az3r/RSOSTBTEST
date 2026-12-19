@@ -59,7 +59,7 @@ embedded), `leaderboard.json` (the same entries, for programs) and the Space
 Gradio app show the same numbers. The entries are:
 
 * every full results file merged into the results dataset
-  (`$RSOSTB_RESULTS_REPO`, default `ray0rf1re/RSOSTBTEST-pro-results`), and
+  (`$RSOSTB_RESULTS_REPO`, default `ray0rf1re/OSCBench-results`), and
 * the bundled baseline runs in `examples/results/` (benchmark 1.2, scoring
   v2) and the earlier benchmark's baselines in `tests/regression/v1/benchmark-1.1/`
   (scoring v1), shown as history,
@@ -129,7 +129,7 @@ read-only, and warns if a target repo is outside the token's user and orgs.
 | Variable | Default | Meaning |
 |---|---|---|
 | `HF_SPACE_SDK` | `auto` | `auto` (keep the existing Space's kind; a new Space is static), `static` or `gradio` |
-| `RSOSTB_RESULTS_REPO` | `ray0rf1re/RSOSTBTEST-pro-results` | results dataset the static Space lists |
+| `RSOSTB_RESULTS_REPO` | `ray0rf1re/OSCBench-results` | results dataset the static Space lists |
 
 **Manual runs** (**Actions → update-hf → Run workflow**) take:
 
@@ -137,8 +137,8 @@ read-only, and warns if a target repo is outside the token's user and orgs.
 |---|---|---|
 | `target` | `both` | `dataset`, `space` or `both` |
 | `token_secret` | `HF_TOKEN` | the *name* of the secret holding the token |
-| `dataset_repo` | `ray0rf1re/RSOSTBTEST-pro` | dataset to publish to |
-| `space_repo` | `ray0rf1re/RSOSTBTEST-pro` | Space to publish to |
+| `dataset_repo` | `ray0rf1re/OSCBench` | dataset to publish to |
+| `space_repo` | `ray0rf1re/OSCBench` | Space to publish to |
 | `space_sdk` | `auto` | `static` or `gradio`; `auto` uses `HF_SPACE_SDK`, else keeps the existing Space's kind (a new Space is static) |
 | `dry_run` | off | validate and list what would be uploaded, upload nothing |
 
@@ -154,7 +154,7 @@ Space storage is ephemeral unless configured. Set, in the Space settings
 
 | Name | Kind | Value |
 |---|---|---|
-| `RSOSTB_RESULTS_REPO` | variable | a dataset repo for results, e.g. `ray0rf1re/RSOSTBTEST-pro-results` |
+| `RSOSTB_RESULTS_REPO` | variable | a dataset repo for results, e.g. `ray0rf1re/OSCBench-results` |
 | `HF_TOKEN` | secret | a token with write access to that dataset |
 
 On start-up the Space pulls `entries/` and `submissions/` from the results

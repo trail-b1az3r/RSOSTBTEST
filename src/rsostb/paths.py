@@ -42,7 +42,7 @@ def benchmark_dir() -> Path:
         if (cand / "configs" / "benchmark.yaml").is_file():
             return cand
     raise FileNotFoundError(
-        "Could not find the RSOSTBTEST-pro benchmark definition. Set RSOSTB_BENCHMARK_DIR, "
+        "Could not find the OSCBench benchmark definition. Set RSOSTB_BENCHMARK_DIR, "
         "run from a source checkout, or run `rsostb download`."
     )
 

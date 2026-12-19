@@ -65,10 +65,13 @@ def test_example_results_are_consistent(bench, example_results):
 
 
 def test_result_carries_version_pins(echo_doc):
+    from rsostb.version import is_benchmark_name
+
     for k in ("benchmark", "benchmark_version", "dataset_version", "scoring_version", "runner_version",
               "dataset_hash", "scoring_config_hash"):
         assert echo_doc.get(k), k
-    assert echo_doc["benchmark"] == "RSOSTBTEST-pro"
+    # The stored examples predate the rename and keep the old name, which stays valid.
+    assert is_benchmark_name(echo_doc["benchmark"])
 
 
 def test_rescore_reproduces_scores(bench, noisy_doc):
@@ -207,12 +210,12 @@ def test_submitting_to_a_dataset_that_does_not_exist_says_how_to_make_it(fake_hu
     from rsostb.submission.submit import SubmissionError, submit_results
 
     src = example_results / "noisy-oracle.jsonl.gz"
-    with pytest.raises(SubmissionError, match=r"datasets/ray0rf1re/RSOSTBTEST-pro-results does not exist.*--create-repo"):
+    with pytest.raises(SubmissionError, match=r"datasets/ray0rf1re/OSCBench-results does not exist.*--create-repo"):
         submit_results(src, rescore=False)
     assert not fake_hub["created"]                                   # nothing is created unasked
     res = submit_results(src, rescore=False, create_repo=True)
-    assert res.accepted and fake_hub["created"] == [("ray0rf1re/RSOSTBTEST-pro-results", "dataset")]
-    assert fake_hub["commits"] == [("ray0rf1re/RSOSTBTEST-pro-results", True)]
+    assert res.accepted and fake_hub["created"] == [("ray0rf1re/OSCBench-results", "dataset")]
+    assert fake_hub["commits"] == [("ray0rf1re/OSCBench-results", True)]
 
 
 def test_rescore_accepts_a_run_with_overthinking(bench):
@@ -237,3 +240,11 @@ def test_rescore_accepts_a_run_with_overthinking(bench):
     rep = validate_results(doc, bench, rescore=True)
     assert rep.ok, rep.errors[:3]
 
+
+
+def test_legacy_benchmark_name_still_accepted():
+    from rsostb.version import BENCHMARK_NAME, canonical_compat_key, is_benchmark_name
+
+    assert is_benchmark_name("RSOSTBTEST-pro") and is_benchmark_name(BENCHMARK_NAME)
+    assert not is_benchmark_name("something-else")
+    assert canonical_compat_key("RSOSTBTEST-pro@1.5/1.5.0/v3/abc/nojudge") == f"{BENCHMARK_NAME}@1.5/1.5.0/v3/abc/nojudge"

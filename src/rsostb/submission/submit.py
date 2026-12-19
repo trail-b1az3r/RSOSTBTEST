@@ -3,7 +3,7 @@
 Every submission is validated first. Accepted results go either to a local
 directory (``--to-dir``, e.g. a clone of the results dataset) or, as a pull
 request, to the Hugging Face results dataset (``RSOSTB_RESULTS_REPO``,
-default ``ray0rf1re/RSOSTBTEST-pro-results``). The token is read from the
+default ``ray0rf1re/OSCBench-results``). The token is read from the
 environment variable named by ``token_env`` (default ``HF_TOKEN``); it is
 never written anywhere.
 """
@@ -20,7 +20,7 @@ from .results_io import read_results
 from .sanitize import safe_slug
 from .validate import ValidationReport, validate_results
 
-DEFAULT_RESULTS_REPO = "ray0rf1re/RSOSTBTEST-pro-results"
+DEFAULT_RESULTS_REPO = "ray0rf1re/OSCBench-results"
 
 
 class SubmissionError(RuntimeError):

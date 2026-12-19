@@ -70,7 +70,7 @@ def test_no_private_tasks_in_public_tree(bench):
 def test_music_lyrics_references_are_original():
     """Copyright policy: the lyrics file documents that every reference is original."""
     text = (ROOT / "benchmark" / "tasks" / "music_lyrics" / "tasks.yaml").read_text(encoding="utf-8")
-    assert "original to" in text and "RSOSTBTEST-pro" in text
+    assert "original to" in text and "OSCBench" in text
 
 
 def test_twelve_languages_including_english(bench):

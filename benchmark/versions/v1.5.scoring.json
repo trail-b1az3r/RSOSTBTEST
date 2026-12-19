@@ -1,5 +1,5 @@
 {
- "benchmark": "RSOSTBTEST-pro",
+ "benchmark": "OSCBench",
  "benchmark_config": {
   "categories": [
    {
@@ -449,7 +449,7 @@
     ]
    }
   },
-  "name": "RSOSTBTEST-pro",
+  "name": "OSCBench",
   "requirements": {
    "min_tasks_per_category": 25,
    "required_difficulties": [

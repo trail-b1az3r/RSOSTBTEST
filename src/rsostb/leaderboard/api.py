@@ -94,7 +94,7 @@ def build_api(store: LeaderboardStore, out: str | Path | None = None) -> dict[st
     versions = benchmark_versions(entries)
     doc = {
         "api_version": API_VERSION,
-        "benchmark": "RSOSTBTEST-pro",
+        "benchmark": "OSCBench",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "benchmark_versions": versions,
         "scoring_versions": scoring_versions(entries),

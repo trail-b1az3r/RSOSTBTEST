@@ -1,6 +1,6 @@
 # Benchmark specification
 
-RSOSTBTEST-pro version **1.0** · dataset **1.0.0** · scoring **v1** · task
+OSCBench version **1.0** · dataset **1.0.0** · scoring **v1** · task
 schema **1.0** ([`benchmark/schemas/task.schema.json`](../benchmark/schemas/task.schema.json)).
 
 ## Design goals

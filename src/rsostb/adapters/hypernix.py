@@ -1,6 +1,6 @@
 """HyperNix integration.
 
-Two adapters let RSOSTBTEST-pro benchmark models served or trained with
+Two adapters let OSCBench benchmark models served or trained with
 HyperNix (https://github.com/trail-b1az3r/HyperNix-pip):
 
 * ``hypernix-t1`` — a HyperNix **T1 API** server's governed inference

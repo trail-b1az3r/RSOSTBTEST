@@ -1,5 +1,5 @@
 {
-  "benchmark": "RSOSTBTEST-pro",
+  "benchmark": "OSCBench",
   "benchmark_version": "1.2",
   "dataset_hash": "97993b7c238ba74fff34691265008b78d1446ac042db410529ad6e66e07d886d",
   "dataset_version": "1.2.0",
